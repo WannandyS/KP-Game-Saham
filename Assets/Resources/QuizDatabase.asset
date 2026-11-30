@@ -1,0 +1,878 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c893c60e1c6dae543893dd592f584b69, type: 3}
+  m_Name: QuizDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::QuizDatabase
+  jsonSource: {fileID: 4900000, guid: f9bf399a53f2e844e8a9e226c508a6fa, type: 3}
+  questions:
+  - category: 0
+    format: 0
+    questionPrompt: Pola candle mana yang menunjukkan harga akan terus melanjutkan
+      arahnya (Continuous)?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Hammer
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Hammer adalah pola pembalikan arah (reversal) dari
+        tren turun menjadi naik, bukan kelanjutan tren.
+    - optionText: Doji
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Doji menunjukkan keraguan pasar (indecision) karena
+        harga Open dan Close sama, sering kali menjadi sinyal awal pembalikan arah.
+    - optionText: Three White Soldiers
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Three White Soldiers terdiri dari tiga candle hijau
+        panjang berurutan yang menunjukkan tekanan beli kuat dan keberlanjutan pergerakan
+        naik.
+    - optionText: Tidak ada
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Three White Soldiers merupakan salah satu pola yang
+        mencerminkan momentum kenaikan harga yang berkelanjutan.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Three White Soldiers menampilkan tiga candle hijau berturut-turut
+      dengan penutupan mendekati titik tertinggi, menandakan dorongan beli yang berlanjut.
+  - category: 0
+    format: 0
+    questionPrompt: Manakah indikasi harga tertinggi dalam periode waktu tertentu
+      di sebuah candlestick?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Open
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Open adalah harga pembukaan saat sesi perdagangan
+        dimulai, bukan harga tertinggi.
+    - optionText: Low
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Low menunjukkan harga terendah yang tercapai dalam
+        periode tersebut.
+    - optionText: Close
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Close adalah harga penutupan saat sesi berakhir.
+    - optionText: High
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! High (ujung atas upper shadow) menunjukkan harga
+        tertinggi yang pernah dicapai saham selama periode candlestick tersebut.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: 'Satu candlestick merangkum empat komponen harga (OHLC):
+      Open (buka), High (tertinggi), Low (terendah), dan Close (tutup).'
+  - category: 0
+    format: 0
+    questionPrompt: Dari semua bentuk di bawah ini, manakah yang menunjukkan pola
+      Engulfing?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Terdapat candle yang lebih besar dari candle sebelumnya
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Ukuran yang lebih besar saja belum cukup; pola Engulfing
+        mewajibkan kedua candle memiliki warna yang berlawanan.
+    - optionText: Terdapat dua candle dengan warna yang berbeda
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Dua candle berbeda warna belum tentu Engulfing jika
+        badan candle kedua tidak lebih besar dan menelan badan candle pertama.
+    - optionText: Dua candle dengan warna yang berbeda dengan ukuran yang sama
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Jika ukurannya sama, candle kedua tidak menelan (engulf)
+        candle pertama.
+    - optionText: Candle pertama dan kedua berwarna berbeda dengan candle kedua yang
+        lebih besar
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Pada pola Engulfing, badan candle kedua memiliki
+        warna berlawanan dan ukurannya lebih besar sehingga menelan badan candle
+        sebelumnya.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Engulfing adalah pola pembalikan dua candle berlawanan warna
+      di mana body candle kedua sepenuhnya menelan body candle pertama.
+  - category: 0
+    format: 0
+    questionPrompt: "Jika harga open dan close dari sebuah saham berada pada angka
+      yang sama, maka candle yang muncul akan berupa\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Green
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Candle hijau (Green) terbentuk jika harga Close lebih
+        tinggi daripada harga Open.
+    - optionText: Red
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Candle merah (Red) terbentuk jika harga Close lebih
+        rendah daripada harga Open.
+    - optionText: Doji
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Ketika harga Open dan Close berada di titik yang
+        sama (atau hampir sama), badan candle berbentuk garis tipis menyerupai tanda
+        tambah yang disebut Doji.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Doji mencerminkan keseimbangan antara kekuatan beli dan jual
+      karena harga pembukaan dan penutupan berada di level yang sama.
+  - category: 0
+    format: 0
+    questionPrompt: "Seorang trader melihat sebuah pola yang terbentuk dari dua candlestick.
+      Candle pertama menunjukkan candle berwarna hijau yang kuat dan candle kedua
+      menunjukkan candle merah dengan harga open yang lebih tinggi dari high sebelumnya
+      dan close yang lebih rendah dari low sebelumnya. Pola ini adalah pola\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Dark Cloud Cover
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Dark Cloud Cover adalah pola pembalikan turun (bearish
+        reversal) dua candle, di mana candle hijau kuat diikuti candle merah yang
+        dibuka di atas lalu ditutup jauh ke dalam/bawah candle hijau sebelumnya.
+    - optionText: Marubozu
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Marubozu adalah pola satu candle berbadan panjang
+        tanpa shadow, bukan kombinasi dua candle hijau-merah.
+    - optionText: Doji
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Doji adalah satu candle dengan harga Open dan Close
+        yang sama.
+    - optionText: Window
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Window adalah celah (gap) kosong antara harga high
+        dan low dua candle yang berurutan.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Dark Cloud Cover muncul di puncak tren naik dan menandakan
+      tekanan jual mulai mengambil alih setelah candle hijau yang kuat.
+  - category: 0
+    format: 0
+    questionPrompt: Apa yang membedakan sebuah pola Hammer dengan pola Hanging Man?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Hammer berada di posisi naik sedangkan Hanging Man di posisi turun
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: 'Salah. Posisinya terbalik: Hammer justru muncul di dasar
+        tren turun, bukan di puncak tren naik.'
+    - optionText: Hammer berada di posisi turun sedangkan Hanging Man di posisi naik
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Bentuk fisiknya sama (badan kecil di atas dengan
+        ekor bawah panjang), tetapi Hammer muncul di dasar tren turun (sinyal naik)
+        sedangkan Hanging Man muncul di puncak tren naik (sinyal turun).
+    - optionText: Hammer menunjukkan pembalikan arah, sedangkan Hanging Man menunjukkan
+        kelanjutan
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Keduanya sama-sama merupakan pola pembalikan arah
+        (reversal), hanya berbeda arah pembalikannya.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Hammer (di bawah downtrend) menandakan pembalikan naik, sedangkan
+      Hanging Man (di puncak uptrend) memperingatkan potensi pembalikan turun.
+  - category: 0
+    format: 0
+    questionPrompt: Dari semua bentuk di bawah ini, manakah yang berupa pola Marubozu?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Candle pendek dengan shadow yang panjang
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Candle berbadan pendek dengan shadow panjang lebih
+        mirip Spinning Top atau Doji, bukan Marubozu.
+    - optionText: Candle panjang dengan candle panjang
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Marubozu adalah pola candlestick tunggal yang ditentukan
+        oleh ketiadaan shadow, bukan sekadar dua candle panjang.
+    - optionText: Candle dengan shadow atas atau bawah yang sangat pendek / tidak
+        ada
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Marubozu memiliki badan penuh tanpa shadow (atau
+        sangat pendek), yang berarti harga bergerak searah dari awal hingga penutupan
+        sesi.
+    - optionText: Candle dengan shadow atas yang panjang dan bawah yang pendek
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Shadow atas panjang dengan badan kecil di bawah merupakan
+        ciri pola Shooting Star atau Inverted Hammer.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Marubozu (White maupun Black) menunjukkan dominasi penuh
+      pembeli atau penjual karena hampir tidak ada shadow di atas maupun bawah.
+  - category: 0
+    format: 0
+    questionPrompt: "Jika sebuah candle hijau memiliki shadow atas yang pendek atau
+      tidak ada, hal ini berarti bahwa di periode tersebut harga berada pada posisi\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Close jauh lebih rendah dari high
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Jika Close jauh lebih rendah dari High, maka candle
+        akan membentuk upper shadow yang panjang.
+    - optionText: High dan low berada di posisi yang berdekatan
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Jarak High dan Low menentukan panjang keseluruhan
+        rentang harga, bukan panjang upper shadow saja.
+    - optionText: Close berada dekat dengan high
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Pada candle hijau, bagian atas badan adalah harga
+        Close. Jika upper shadow sangat pendek atau tidak ada, artinya harga ditutup
+        dekat atau tepat di titik tertingginya (High).
+    - optionText: Open berada dekat dengan high
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Pada candle hijau, Open berada di bagian bawah badan
+        candle, sedangkan Close berada di bagian atas.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Pada candle hijau (bullish), sisi atas body menunjukkan Close
+      dan ujung garis atas menunjukkan High. Tanpa upper shadow berarti Close = High.
+  - category: 0
+    format: 0
+    questionPrompt: "Sebuah pola yang menunjukkan vakum antara dua candle yang bersebelahan
+      merupakan ciri khusus dari pola\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Window
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Pola Window (sering juga disebut Gap) adalah ruang
+        kosong/vakum antara harga High dan Low dua candle yang berurutan.
+    - optionText: Belt Hold Line
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Belt Hold Line adalah candle tunggal berbadan panjang
+        yang dibuka di titik ekstrem tanpa celah antar candle.
+    - optionText: Marubozu
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Marubozu adalah candle tunggal tanpa shadow, bukan
+        celah kosong di antara dua candle.
+    - optionText: Separating Line
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Separating Line memiliki harga Open yang sama dengan
+        candle sebelumnya, bukan celah kosong.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Window terjadi ketika ada loncatan harga sehingga tidak ada
+      transaksi di antara rentang candle sebelumnya dan candle berikutnya.
+  - category: 0
+    format: 0
+    questionPrompt: "Pola Harami merupakan pola dengan susunan candle dengan bentuk\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Candle pendek / doji yang diikuti candle panjang
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Urutannya terbalik; susunan candle kecil diikuti
+        candle besar yang menelannya adalah pola Engulfing.
+    - optionText: Candle panjang yang diikuti candle pendek / doji
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Harami terdiri dari satu candle berbadan panjang
+        di awal yang diikuti candle berbadan pendek atau Doji di dalam rentang badan
+        candle pertama.
+    - optionText: Candle pendek yang diikuti dengan doji
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Candle pertama pada pola Harami harus berbadan panjang
+        (mother candle), bukan pendek.
+    - optionText: Candle doji yang diikuti candle pendek
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Doji berada di posisi kedua (di dalam badan candle
+        pertama yang panjang), bukan di posisi pertama.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Kata 'Harami' berasal dari bahasa Jepang yang berarti 'hamil',
+      menggambarkan candle besar pertama yang menaungi candle kecil kedua di dalamnya.
+  - category: 1
+    format: 0
+    questionPrompt: "Dalam trading saham di Indonesia (BEI), satuan 1 lot berarti
+      \u2026 lembar saham."
+    questionImage: {fileID: 0}
+    options:
+    - optionText: 10
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Satuan lot di Bursa Efek Indonesia bukan 10 lembar.
+    - optionText: 100
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Di Bursa Efek Indonesia (BEI), 1 lot setara dengan
+        100 lembar saham.
+    - optionText: 1000
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. 1.000 lembar setara dengan 10 lot, bukan 1 lot.
+    - optionText: 10000
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. 10.000 lembar setara dengan 100 lot.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Aturan perdagangan Bursa Efek Indonesia menetapkan bahwa
+      1 lot = 100 lembar saham.
+  - category: 1
+    format: 1
+    questionPrompt: Jika sebuah perusahaan memiliki {0} juta lot saham dengan harga
+      per saham senilai Rp{1}, berapakah Market Cap perusahaan tersebut? (Jawab dalam
+      satuan Miliar Rupiah, angka saja)
+    questionImage: {fileID: 0}
+    options: []
+    formula: 0
+    minLots: 10
+    maxLots: 50
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: "Market Cap = (Jumlah Lot \xD7 100 lembar) \xD7 Harga per
+      Saham."
+  - category: 1
+    format: 1
+    questionPrompt: Seorang investor membeli {0} lot saham di harga Rp{1}/saham.
+      Dia kemudian membeli lagi {2} lot saham di harga Rp{3}/saham. Berapakah harga
+      average saham investor tersebut tanpa memperhitungkan fee beli?
+    questionImage: {fileID: 0}
+    options: []
+    formula: 0
+    minLots: 1
+    maxLots: 8
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: "Harga Average = ((Lot 1 \xD7 Harga 1) + (Lot 2 \xD7 Harga
+      2)) \xF7 Total Lot."
+  - category: 1
+    format: 1
+    questionPrompt: Seorang investor membeli {0} lot saham di harga Rp{1} dengan
+      fee pembelian sebesar 0,2% dan menjual seluruh saham tersebut di harga Rp{2}
+      dengan fee penjualan sebesar 0,3%. Berapakah keuntungan bersih investor tersebut?
+    questionImage: {fileID: 0}
+    options: []
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Keuntungan Bersih = Hasil Jual Bersih (setelah dikurangi
+      fee jual 0,3%) - Total Modal Beli (termasuk fee beli 0,2%).
+  - category: 1
+    format: 1
+    questionPrompt: Seorang investor membeli {0} lot saham pada harga Rp{1} per lembar
+      dengan fee pembelian statis sebesar 0,2%. Berapakah total biaya (termasuk fee)
+      yang harus dibayar investor tersebut?
+    questionImage: {fileID: 0}
+    options: []
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: "Total Biaya Beli = (Lot \xD7 100 \xD7 Harga) + (0,2% \xD7
+      Nilai Pembelian)."
+  - category: 1
+    format: 0
+    questionPrompt: "Istilah untuk sebuah tawaran pembelian / penjualan yang belum
+      menemukan pasangannya adalah\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Open Order
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Open Order adalah pesanan beli atau jual yang sudah
+        masuk ke antrean bursa (order book) namun belum ter-match dengan lawan transaksi.
+    - optionText: Frozen Asset
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Frozen Asset merujuk pada aset yang dibekukan secara
+        hukum atau administratif, bukan antrean transaksi saham.
+    - optionText: Open Market
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Open Market merujuk pada kondisi pasar terbuka atau
+        jam perdagangan bursa yang sedang berlangsung.
+    - optionText: Price Offer
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Offer (Ask) hanya merujuk pada harga penawaran jual,
+        bukan status pesanan beli/jual yang masih mengantre.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Selama order beli (Bid) atau jual (Offer) belum bertemu harga
+      yang cocok, statusnya tercatat sebagai Open Order.
+  - category: 1
+    format: 0
+    questionPrompt: "Fee kecil pada proses pembelian dan penjualan di pasar saham
+      biasanya dipatok untuk mencakup biaya\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Pajak dan biaya broker
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Fee transaksi saham (seperti 0,2% beli dan 0,3% jual)
+        mencakup komisi perusahaan sekuritas (broker), biaya levy bursa, serta pajak
+        transaksi (PPN dan PPh final penjualan).
+    - optionText: Biaya aplikasi dan komisi
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Aplikasi trading umumnya disediakan gratis oleh sekuritas;
+        komponen utama fee transaksi adalah komisi broker dan pajak.
+    - optionText: Penambahan biaya dari penyedia
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Tarif fee diatur berdasarkan ketentuan komisi sekuritas,
+        levy bursa, dan pajak resmi.
+    - optionText: Transfer saham antar investor
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Transaksi di bursa dieksekusi melalui mekanisme pasar
+        reguler, bukan biaya transfer manual antar individu.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Fee jual lebih besar daripada fee beli karena transaksi penjualan
+      saham dikenakan Pajak Penghasilan (PPh) final sebesar 0,1%.
+  - category: 1
+    format: 0
+    questionPrompt: Jika seorang investor memiliki 12 lot saham, berapa lembar saham
+      yang dimiliki oleh investor tersebut?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: 12000
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. 12.000 lembar setara dengan 120 lot (dikali 1.000),
+        bukan 12 lot.
+    - optionText: 1200
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: "Benar! Karena 1 lot = 100 lembar saham, maka 12 lot \xD7
+        100 = 1.200 lembar saham."
+    - optionText: 120
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. 120 lembar hanya setara dengan 1,2 lot.
+    - optionText: 12
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. 12 adalah jumlah lot-nya, sedangkan jumlah lembarnya
+        harus dikalikan 100.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: "Jumlah Lembar Saham = Jumlah Lot \xD7 100. Jadi 12 \xD7
+      100 = 1.200 lembar."
+  - category: 1
+    format: 0
+    questionPrompt: Apa perbedaan saham scrip dan scripless di pasar saham?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Saham scrip merupakan saham yang dipegang oleh perusahaan dan scripless
+        adalah saham yang dipegang oleh masyarakat
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Perbedaan scrip dan scripless terletak pada bentuk
+        fisik sertifikatnya, bukan siapa pemegangnya.
+    - optionText: Saham scrip bernilai lebih tinggi dari saham scripless
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Nilai kepemilikan per lembar saham sama saja; perbedaannya
+        hanya pada media pencatatannya.
+    - optionText: Saham scrip berbentuk surat fisik dan saham scripless bersifat
+        digital
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Saham scrip berupa sertifikat kertas fisik, sedangkan
+        saham scripless dicatat secara elektronik/digital di KSEI sehingga jauh lebih
+        cepat diperdagangkan.
+    - optionText: Saham scrip ditransaksikan pemilik >5% dan saham scripless ditransaksikan
+        pemilik <5%
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Persentase kepemilikan tidak menentukan apakah saham
+        berbentuk scrip atau scripless.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Perdagangan bursa modern menggunakan sistem scripless (tanpa
+      warkat/digital) agar penyelesaian transaksi berlangsung cepat dan aman.
+  - category: 1
+    format: 0
+    questionPrompt: Jika sebuah saham perusahaan memiliki market cap sebesar 2 triliun
+      dan jumlah saham yang beredar sebesar 400 juta lot, berapakah harga saham dari
+      perusahaan tersebut?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: 5000
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Jika harga Rp5.000 dengan 400 juta lot (40 miliar
+        lembar), maka Market Cap-nya menjadi 200 triliun.
+    - optionText: 500
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: "Salah. Harga Rp500 \xD7 40 miliar lembar akan menghasilkan
+        Market Cap sebesar 20 triliun, bukan 2 triliun."
+    - optionText: 50
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: "Benar! 400 juta lot = 40 miliar lembar saham. Harga Saham
+        = Rp2 triliun \xF7 40 miliar lembar = Rp50 per lembar."
+    - optionText: 50000
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Harga Rp50.000 akan menghasilkan Market Cap sebesar
+        2.000 triliun.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: "Konversikan lot ke lembar terlebih dahulu: 400 juta lot
+      \xD7 100 = 40 miliar lembar. Lalu bagi Market Cap (2.000 miliar) dengan 40
+      miliar = Rp50."
+  - category: 2
+    format: 0
+    questionPrompt: "Istilah untuk kerugian yang dialami saat melakukan penjualan
+      saham adalah\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Capital Loss
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Capital Loss terjadi ketika investor menjual saham
+        pada harga yang lebih rendah dibandingkan harga belinya.
+    - optionText: Equity Loss
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Istilah resmi dalam transaksi jual beli saham untuk
+        selisih rugi harga jual terhadap harga beli adalah Capital Loss.
+    - optionText: Total Loss
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Total Loss biasanya merujuk pada kerugian total (100%)
+        atau istilah asuransi, bukan selisih rugi trading saham.
+    - optionText: Fund Loss
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Fund Loss bukan istilah standar untuk kerugian penjualan
+        saham.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Kebalikan dari Capital Gain (untung saat jual lebih tinggi
+      dari harga beli) adalah Capital Loss (rugi saat jual lebih rendah dari harga
+      beli).
+  - category: 2
+    format: 0
+    questionPrompt: "Fungsi utama indeks saham adalah\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Sebagai tolok ukur bagi investor untuk melihat pergerakan saham
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Indeks saham (seperti IHSG atau LQ45) berfungsi sebagai
+        barometer/tolok ukur untuk memantau kinerja dan arah pergerakan sekumpulan
+        saham di pasar.
+    - optionText: Sebagai patokan harga pembelian saham
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Harga pembelian saham ditentukan oleh mekanisme pasar
+        (Bid/Offer) masing-masing emiten, bukan nilai poin indeks.
+    - optionText: Sebagai acuan harga saham tertinggi
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Indeks mencerminkan rata-rata/gabungan pergerakan
+        sekelompok saham, bukan batas harga tertinggi.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Indeks membantu investor menilai apakah kondisi pasar atau
+      sektor tertentu sedang menguat (bullish) atau melemah (bearish) secara keseluruhan.
+  - category: 2
+    format: 0
+    questionPrompt: Sebuah Ticker (kode saham) untuk sebuah perusahaan di bursa biasanya
+      terdiri dari ___ huruf.
+    questionImage: {fileID: 0}
+    options:
+    - optionText: 1
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Kode saham di Bursa Efek Indonesia tidak terdiri
+        dari 1 huruf.
+    - optionText: 2
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Kode saham di BEI tidak terdiri dari 2 huruf.
+    - optionText: 3
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Di BEI, kode 3 huruf biasanya digunakan untuk kode
+        broker/sekuritas, sedangkan emiten menggunakan 4 huruf.
+    - optionText: 4
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: 'Benar! Ticker perusahaan tercatat di Bursa Efek Indonesia
+        selalu terdiri dari 4 huruf kapital unik (contoh: BBCA, BBRI, TLKM, ASII).'
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Setiap emiten yang melantai di BEI diberikan kode ticker
+      4 huruf kapital sebagai identitas unik saat transaksi.
+  - category: 2
+    format: 0
+    questionPrompt: Dari pilihan ini, manakah yang bukan merupakan cara pembobotan
+      nilai indeks di pasar saham?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Pembobotan rata
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Pembobotan rata (equal-weighted) adalah metode nyata
+        di mana setiap saham dalam indeks diberi porsi bobot yang sama.
+    - optionText: Pembobotan berdasarkan kapitalisasi pasar
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Market-cap weighted adalah metode paling umum (digunakan
+        pada IHSG dan LQ45) di mana emiten berkapitalisasi besar memiliki pengaruh
+        lebih besar.
+    - optionText: Pembobotan berdasarkan likuiditas emiten
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Likuiditas dan free-float saham sering digunakan
+        dalam seleksi maupun penyesuaian bobot indeks.
+    - optionText: Pembobotan berdasarkan wilayah
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Pembobotan berdasarkan wilayah geografis bukan merupakan
+        metode perhitungan bobot nilai indeks saham.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Indeks saham umumnya dibobotkan berdasarkan kapitalisasi
+      pasar (market cap), free-float, likuiditas, atau bobot rata (equal weight).
+  - category: 2
+    format: 0
+    questionPrompt: Apa fungsi utama dilaksanakannya sebuah RUPS?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Untuk melakukan merger / akuisisi
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Merger/akuisisi hanyalah salah satu contoh agenda
+        aksi korporasi tertentu, bukan keseluruhan fungsi utama RUPS.
+    - optionText: Menentukan arah perusahaan dan evaluasi kinerja
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! RUPS (Rapat Umum Pemegang Saham) adalah organ tertinggi
+        perseroan untuk menentukan arah kebijakan perusahaan, mengevaluasi kinerja
+        direksi/komisaris, mengesahkan laporan tahunan, serta menyetujui pembagian
+        laba.
+    - optionText: Untuk melaksanakan buyback dan pembagian dividen
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Buyback dan dividen merupakan bagian dari keputusan
+        penggunaan laba/aksi korporasi yang dibahas di dalamnya, namun fungsi utamanya
+        jauh lebih luas.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: RUPS adalah forum tertinggi pemegang saham untuk mengevaluasi
+      kinerja manajemen dan menetapkan keputusan strategis perusahaan.
+  - category: 2
+    format: 0
+    questionPrompt: "Berikut merupakan contoh jenis berita di pasar saham, kecuali\u2026"
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Rumor
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Rumor adalah isu pasar yang belum terverifikasi dan
+        sering memicu volatilitas harga saham.
+    - optionText: Corporate Action
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Corporate Action (aksi korporasi seperti dividen,
+        stock split, merger) adalah pengumuman resmi emiten.
+    - optionText: Berita Internal
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Berita atau keterbukaan informasi internal perusahaan
+        (seperti pergantian direksi atau laporan keuangan) adalah informasi pasar
+        saham.
+    - optionText: Phishing
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Phishing adalah teknik penipuan siber untuk mencuri
+        kata sandi atau data sensitif pengguna, bukan jenis berita pasar saham.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Rumor, Corporate Action, dan keterbukaan informasi internal
+      memengaruhi sentimen investor, sedangkan Phishing adalah kejahatan keamanan
+      siber.
+  - category: 2
+    format: 0
+    questionPrompt: Jika sebuah indeks dengan pembobotan rata tidak menunjukkan penurunan,
+      namun sebagian saham indeks tersebut bergerak turun, apa yang bisa mengakibatkan
+      hal ini?
+    questionImage: {fileID: 0}
+    options:
+    - optionText: Sebagian yang turun tidak berada di dalam indeks
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Soal menyatakan bahwa saham yang bergerak turun tersebut
+        adalah bagian dari indeks itu sendiri.
+    - optionText: Indeks tidak memberikan bobot pada saham tersebut
+      optionImage: {fileID: 0}
+      isCorrect: 0
+      optionExplanation: Salah. Pada indeks pembobotan rata (equal-weighted), setiap
+        konstituen di dalam indeks memiliki bobot yang sama.
+    - optionText: Saham lain di dalam indeks bergerak naik
+      optionImage: {fileID: 0}
+      isCorrect: 1
+      optionExplanation: Benar! Karena nilai indeks dihitung dari gabungan rata-rata
+        seluruh anggotanya, kenaikan harga pada saham-saham lain di dalam indeks
+        mengimbangi penurunan sebagian saham tersebut.
+    formula: 0
+    minLots: 1
+    maxLots: 20
+    minPrice: 1000
+    maxPrice: 5000
+    staticCorrectAnswer: 0
+    answerTolerance: 0.5
+    generalExplanation: Pada indeks equal-weighted, setiap anggota berkontribusi
+      seimbang; jika sebagian turun namun sebagian lainnya naik cukup kuat, indeks
+      tetap bertahan atau naik.

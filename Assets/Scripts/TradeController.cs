@@ -2,7 +2,6 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using System.Text.RegularExpressions;
-using System.Collections.Generic;
 using System.Globalization;
 
 public class TradeController : MonoBehaviour
@@ -10,23 +9,23 @@ public class TradeController : MonoBehaviour
     [Header("UI References")]
     public TMP_Text stockNameText;
     public TMP_Text currentPriceText;
-    public TMP_Text change24hText;          // <-- Added reference for 24h Change UI
+    public TMP_Text change24hText;
     public TMP_InputField lotInputAmount;
     public TMP_Text liveBuyPreviewText;
     public TMP_Text feedbackText;
 
     [Header("Confirmation PopUps")]
     public GameObject buyConfirmPopUp;
-    public GameObject sellConfirmPopUp;      
+    public GameObject sellConfirmPopUp;
     public TMP_Text buyConfirmText;
-    public TMP_Text sellConfirmText;         
-    public Button sellConfirmYesButton;      
+    public TMP_Text sellConfirmText;
+    public Button sellConfirmYesButton;
 
     [Header("Result PopUps")]
     public GameObject buyPopUp;
-    public GameObject sellPopUp;             
+    public GameObject sellPopUp;
     public GameObject insufficientCashPopUp;
-    public GameObject noSharesPopUp;         
+    public GameObject noSharesPopUp;
 
     private string currentStockSymbol = "";
     private float currentClosePrice = 0f;
@@ -93,9 +92,12 @@ public class TradeController : MonoBehaviour
         string activeTicker = CleanTicker(SelectedStockData.StockTicker);
         if (CandlestickChart.ActiveLatestCandle(out string assetName, out string date, out float closePrice))
         {
-            int activeDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : 1;
+            int activeDatasetDay = DaySimulationManager.Instance != null
+                ? DaySimulationManager.Instance.CurrentDatasetDay
+                : 1;
+
             if (string.IsNullOrEmpty(activeTicker)) activeTicker = CleanTicker(assetName);
-            SetMarketPrice(activeTicker, date, activeDay, closePrice);
+            SetMarketPrice(activeTicker, date, activeDatasetDay, closePrice);
         }
         else if (!string.IsNullOrEmpty(activeTicker))
         {
@@ -103,34 +105,31 @@ public class TradeController : MonoBehaviour
         }
     }
 
-    public void SetMarketPrice(string stockSymbol, string date, int dayIndex, float close)
+    public void SetMarketPrice(string stockSymbol, string date, int datasetDayIndex, float close)
     {
         currentStockSymbol = CleanTicker(!string.IsNullOrEmpty(SelectedStockData.StockTicker) ? SelectedStockData.StockTicker : stockSymbol);
         currentDate = date;
-        currentDayIndex = dayIndex;
+        currentDayIndex = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : datasetDayIndex;
         currentClosePrice = close;
 
         if (stockNameText != null) stockNameText.text = currentStockSymbol;
         if (currentPriceText != null) currentPriceText.text = $"{close:N0}";
 
-        // --- Calculate and Display 24H Change ---
-        CalculateAndDisplay24HChange(currentStockSymbol, dayIndex, close);
+        CalculateAndDisplay24HChange(currentStockSymbol, datasetDayIndex, close);
 
         UpdateLivePreview();
     }
 
-    private void CalculateAndDisplay24HChange(string symbol, int dayIndex, float currentPrice)
+    private void CalculateAndDisplay24HChange(string symbol, int datasetDayIndex, float currentPrice)
     {
         if (change24hText == null) return;
 
         float changePercent = 0f;
         bool found = false;
 
-        // Try getting CSV asset from SelectedStockData or fallback
         TextAsset csv = SelectedStockData.PriceCsvAsset;
         if (csv == null)
         {
-            // Fallback search in Resources or active scene if needed
             csv = Resources.Load<TextAsset>(symbol);
         }
 
@@ -150,12 +149,11 @@ public class TradeController : MonoBehaviour
                     }
                 }
 
-                if (closeIndex != -1 && dayIndex > 1 && dayIndex < lines.Length)
+                if (closeIndex != -1 && datasetDayIndex > 1 && datasetDayIndex < lines.Length)
                 {
-                    string[] prevCols = lines[dayIndex - 1].Split(','); // dayIndex is 1-based, lines[1] is Day 1
-                    string[] currentCols = lines[dayIndex].Split(',');
+                    string[] prevCols = lines[datasetDayIndex - 1].Split(',');
 
-                    if (prevCols.Length > closeIndex && currentCols.Length > closeIndex)
+                    if (prevCols.Length > closeIndex)
                     {
                         if (float.TryParse(prevCols[closeIndex].Trim().Trim('"'), NumberStyles.Float, CultureInfo.InvariantCulture, out float prevClose))
                         {
@@ -170,9 +168,9 @@ public class TradeController : MonoBehaviour
             }
         }
 
-        if (!found && dayIndex <= 1)
+        if (!found && datasetDayIndex <= 1)
         {
-            changePercent = 0f; // Day 1 has no previous close
+            changePercent = 0f;
             found = true;
         }
 
@@ -207,9 +205,16 @@ public class TradeController : MonoBehaviour
     public void OnClickBuy()
     {
         CloseAllPopUps();
+
+        if (LQ45IndexManager.Instance != null && !LQ45IndexManager.Instance.IsStockInLQ45(currentStockSymbol))
+        {
+            SetFeedback($"Buy unavailable: {currentStockSymbol} has been removed from the LQ45 index.");
+            return;
+        }
+
         if (lotInputAmount != null && (!int.TryParse(lotInputAmount.text, out pendingLots) || pendingLots <= 0))
         {
-            SetFeedback("Jumlah lot saham tidak valid.");
+            SetFeedback("Invalid share lot amount.");
             return;
         }
 
@@ -219,7 +224,7 @@ public class TradeController : MonoBehaviour
 
         if (buyConfirmText != null)
         {
-            buyConfirmText.text = $"Beli {pendingLots} lot ({pendingLots * PortfolioManager.SHARES_PER_LOT} lembar) {currentStockSymbol}?\n\nHarga Dasar: {grossCost:N0}\nBiaya Beli: {fee:N0}\n\nTotal: {totalCost:N0}";
+            buyConfirmText.text = $"Buy {pendingLots} lot ({pendingLots * PortfolioManager.SHARES_PER_LOT} shares) {currentStockSymbol}?\n\nBase Price: {grossCost:N0}\nBuy Fee: {fee:N0}\n\nTotal: {totalCost:N0}";
         }
         ShowPopUp(buyConfirmPopUp);
     }
@@ -229,21 +234,26 @@ public class TradeController : MonoBehaviour
         CloseAllPopUps();
         if (PortfolioManager.Instance == null) return;
 
+        if (LQ45IndexManager.Instance != null && !LQ45IndexManager.Instance.IsStockInLQ45(currentStockSymbol))
+        {
+            SetFeedback($"Buy failed: {currentStockSymbol} is no longer in the LQ45 index.");
+            return;
+        }
+
         bool success = PortfolioManager.Instance.ExecuteBuy(currentStockSymbol, currentDate, currentDayIndex, pendingLots, currentClosePrice);
         if (success)
         {
-            SetFeedback($"Berhasil membeli {pendingLots} lot {currentStockSymbol}");
+            SetFeedback($"Successfully bought {pendingLots} lot {currentStockSymbol}");
             ShowPopUp(buyPopUp);
         }
         else
         {
-            SetFeedback("Gagal beli: Saldo tidak cukup.");
+            SetFeedback("Buy failed: Insufficient cash balance.");
             ShowPopUp(insufficientCashPopUp);
         }
     }
 
     // --- SELLING LOGIC ---
-
     public void OnClickSell()
     {
         CloseAllPopUps();

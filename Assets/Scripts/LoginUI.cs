@@ -98,6 +98,31 @@ public class LoginSceneUI : MonoBehaviour
             {
                 loggedInUserText.text = $"Account: {SaveSystemManager.Instance.CurrentLoggedInUser}";
             }
+
+            List<SaveSystemManager.PlayerSaveGameData> saves = SaveSystemManager.Instance.GetCurrentUserSaves();
+            bool hasExistingSave = saves.Count > 0;
+            bool tutorialDone = SaveSystemManager.Instance.IsTutorialCompleted;
+
+            bool canCreateNewSave = !hasExistingSave || tutorialDone;
+
+            if (newGameButton != null)
+            {
+                newGameButton.interactable = canCreateNewSave;
+            }
+
+            if (newSaveNameInput != null)
+            {
+                newSaveNameInput.interactable = canCreateNewSave;
+                if (!canCreateNewSave)
+                {
+                    newSaveNameInput.text = "";
+                    if (newSaveNameInput.placeholder is TMP_Text placeholderText)
+                    {
+                        placeholderText.text = "Selesaikan Tutorial Dulu!";
+                    }
+                }
+            }
+
             RebuildSaveSlotsList();
         }
     }

@@ -15,6 +15,7 @@ public class SaveSystemManager : MonoBehaviour
         public string username;
         public string salt;
         public string passwordHash;
+        public bool hasCompletedTutorial = false; // Status tutorial akun
         public List<string> saveSlotIds = new List<string>();
     }
 
@@ -71,8 +72,22 @@ public class SaveSystemManager : MonoBehaviour
     public string ActiveSaveId { get; private set; }
     public string ActiveSaveName { get; private set; }
 
+    /// <summary>
+    /// Mengecek apakah akun yang sedang login sudah menyelesaikan tutorial.
+    /// </summary>
+    public bool IsTutorialCompleted
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(CurrentLoggedInUser)) return false;
+            AccountRecord account = accountDb.accounts.Find(a => a.username == CurrentLoggedInUser);
+            return account != null && account.hasCompletedTutorial;
+        }
+    }
+
     public event Action<string> OnAccountChanged;
     public event Action<string> OnSaveSystemMessage;
+    public event Action OnTutorialCompleted;
 
     private string RootSaveFolder => Path.Combine(Application.persistentDataPath, "PlayerSaves");
     private string AccountsFilePath => Path.Combine(RootSaveFolder, "accounts.json");
@@ -95,15 +110,8 @@ public class SaveSystemManager : MonoBehaviour
         LoadAccountsDatabase();
     }
 
-    private void Start()
-    {
-        HookAutoSaveEvents();
-    }
-
-    private void OnEnable()
-    {
-        HookAutoSaveEvents();
-    }
+    private void Start() => HookAutoSaveEvents();
+    private void OnEnable() => HookAutoSaveEvents();
 
     private void OnDestroy()
     {
@@ -130,6 +138,23 @@ public class SaveSystemManager : MonoBehaviour
         if (!string.IsNullOrEmpty(CurrentLoggedInUser) && !string.IsNullOrEmpty(ActiveSaveId))
         {
             SaveActiveGame();
+        }
+    }
+
+    /// <summary>
+    /// Panggil metode ini saat pemain menyelesaikan tahap akhir tutorial.
+    /// </summary>
+    public void CompleteTutorial()
+    {
+        if (string.IsNullOrEmpty(CurrentLoggedInUser)) return;
+
+        AccountRecord account = accountDb.accounts.Find(a => a.username == CurrentLoggedInUser);
+        if (account != null && !account.hasCompletedTutorial)
+        {
+            account.hasCompletedTutorial = true;
+            SaveAccountsDatabase();
+            OnTutorialCompleted?.Invoke();
+            Notify($"Tutorial selesai untuk '{CurrentLoggedInUser}'! Simulation dan New Save telah dibuka.");
         }
     }
 
@@ -210,7 +235,8 @@ public class SaveSystemManager : MonoBehaviour
         {
             username = normUser,
             salt = salt,
-            passwordHash = hash
+            passwordHash = hash,
+            hasCompletedTutorial = false
         };
 
         accountDb.accounts.Add(newAccount);
@@ -311,7 +337,15 @@ public class SaveSystemManager : MonoBehaviour
         AccountRecord account = accountDb.accounts.Find(a => a.username == CurrentLoggedInUser);
         if (account == null) return false;
 
-        string saveId = string.IsNullOrWhiteSpace(existingSaveId)
+        // Cegah pembuatan save file baru jika akun sudah punya minimal 1 save namun tutorial belum selesai
+        bool isCreatingNewSlot = string.IsNullOrWhiteSpace(existingSaveId);
+        if (isCreatingNewSlot && account.saveSlotIds.Count > 0 && !account.hasCompletedTutorial)
+        {
+            Notify("Selesaikan tutorial terlebih dahulu sebelum membuat save baru.");
+            return false;
+        }
+
+        string saveId = isCreatingNewSlot
             ? $"save_{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid().ToString("N").Substring(0, 6)}"
             : existingSaveId;
 

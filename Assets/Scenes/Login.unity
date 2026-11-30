@@ -3680,6 +3680,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!1 &1384413299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1384413301}
+  - component: {fileID: 1384413300}
+  m_Layer: 0
+  m_Name: LQ45IndexManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1384413300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384413299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2083178c8b497a4e8d06011ab452ac9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LQ45IndexManager
+  indexScheduleCsv: {fileID: 4900000, guid: d3f60f57a14370a42989c5fcd1cf4e85, type: 3}
+  referencePriceCsv: {fileID: 4900000, guid: 445846fdff3159e4e902c0a090c6e3e5, type: 3}
+--- !u!4 &1384413301
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384413299}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 877.3948, y: 537.91516, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1458430322
 GameObject:
   m_ObjectHideFlags: 0
@@ -3881,8 +3927,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 254562244}
   m_HandleRect: {fileID: 254562243}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 1
+  m_Value: 0
+  m_Size: 0.5
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -4792,3 +4838,4 @@ SceneRoots:
   - {fileID: 1458430324}
   - {fileID: 1517455517}
   - {fileID: 136993400}
+  - {fileID: 1384413301}

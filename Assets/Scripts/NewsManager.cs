@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -13,24 +12,24 @@ public class NewsItem
     public string Title;
     public string Ticker;
     public string Description;
-    public int MappedDay = -1;
+    public int MappedDatasetDay = -1;
 }
 
 public class NewsManager : MonoBehaviour
 {
     [Header("CSV Text Assets")]
     public TextAsset priceCsvAsset;
-    
-    [Tooltip("Masukkan semua file CSV dari folder 'STOCK NEWS CSV' ke array ini.")]
-    public TextAsset[] allNewsCsvAssets; 
+
+    [Tooltip("Masukkan semua file CSV dari folder 'STOCK NEWS CSV' dan 'NewsData.xlsx - INDEKS' ke array ini.")]
+    public TextAsset[] allNewsCsvAssets;
 
     [Header("UI References")]
     public NewsRowUI[] newsRows = new NewsRowUI[4];
-    public TextMeshProUGUI headerDateText; // Optional
+    public TextMeshProUGUI headerDateText;
 
     private List<NewsItem> allNewsList = new List<NewsItem>();
-    private Dictionary<string, int> dateToDayMap = new Dictionary<string, int>();
-    private Dictionary<int, string> dayToDateMap = new Dictionary<int, string>();
+    private Dictionary<string, int> dateToDatasetDayMap = new Dictionary<string, int>();
+    private Dictionary<int, string> datasetDayToDateMap = new Dictionary<int, string>();
 
     private List<NewsItem> activeAvailableNews = new List<NewsItem>();
     private int currentNewsPageIndex = 0;
@@ -42,15 +41,14 @@ public class NewsManager : MonoBehaviour
 
     public void InitializeNewsData()
     {
-        // Ambil CSV harga dari SelectedStockData jika slot di Inspector belum diisi
-        if (priceCsvAsset == null && SelectedStockData.PriceCsvAsset != null)
+        if (SelectedStockData.PriceCsvAsset != null)
         {
             priceCsvAsset = SelectedStockData.PriceCsvAsset;
         }
 
         allNewsList.Clear();
-        dateToDayMap.Clear();
-        dayToDateMap.Clear();
+        dateToDatasetDayMap.Clear();
+        datasetDayToDateMap.Clear();
 
         ParsePriceDataset();
         ParseAllNewsDatasets();
@@ -63,7 +61,7 @@ public class NewsManager : MonoBehaviour
         }
         else
         {
-            HandleDayChanged(1); // Default Day 1
+            HandleDayChanged(1);
         }
     }
 
@@ -73,6 +71,15 @@ public class NewsManager : MonoBehaviour
         {
             DaySimulationManager.Instance.OnDayChanged -= HandleDayChanged;
         }
+    }
+
+    /// <summary>
+    /// Dipanggil saat pemain mengganti saham di Dropdown agar daftar berita langsung ikut diperbarui.
+    /// </summary>
+    public void RefreshNewsForActiveStock()
+    {
+        int activeSpoofedDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : 1;
+        HandleDayChanged(activeSpoofedDay);
     }
 
     private void ParsePriceDataset()
@@ -92,11 +99,11 @@ public class NewsManager : MonoBehaviour
                 string[] columns = line.Split(',');
                 if (columns.Length > 0)
                 {
-                    string dateStr = columns[0].Trim();
-                    if (!dateToDayMap.ContainsKey(dateStr))
+                    string dateStr = columns[0].Trim().Trim('"');
+                    if (!dateToDatasetDayMap.ContainsKey(dateStr))
                     {
-                        dateToDayMap.Add(dateStr, dayCounter);
-                        dayToDateMap.Add(dayCounter, dateStr);
+                        dateToDatasetDayMap.Add(dateStr, dayCounter);
+                        datasetDayToDateMap.Add(dayCounter, dateStr);
                     }
                     dayCounter++;
                 }
@@ -141,8 +148,9 @@ public class NewsManager : MonoBehaviour
 
             string[] formats = new string[]
             {
-                "M/d/yyyy", "d/M/yyyy", "M/d/yyyy HH:mm:ss", "d/M/yyyy HH:mm:ss",
-                "yyyy-MM-dd", "d MMM yyyy", "dd/MM/yyyy"
+                "M/d/yyyy", "d/M/yyyy", "MM/dd/yyyy", "dd/MM/yyyy",
+                "M/d/yyyy HH:mm:ss", "d/M/yyyy HH:mm:ss",
+                "yyyy-MM-dd", "d MMM yyyy"
             };
 
             if (DateTime.TryParseExact(rawDateStr, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
@@ -157,16 +165,16 @@ public class NewsManager : MonoBehaviour
                     Description = description
                 };
 
-                if (dateToDayMap.TryGetValue(keyDate, out int mappedDay))
+                if (dateToDatasetDayMap.TryGetValue(keyDate, out int mappedDay))
                 {
-                    item.MappedDay = mappedDay;
+                    item.MappedDatasetDay = mappedDay;
                 }
                 else
                 {
-                    item.MappedDay = FindNextTradingDay(parsedDate);
+                    item.MappedDatasetDay = FindNextTradingDay(parsedDate);
                 }
 
-                if (item.MappedDay != -1)
+                if (item.MappedDatasetDay != -1)
                 {
                     allNewsList.Add(item);
                 }
@@ -179,7 +187,7 @@ public class NewsManager : MonoBehaviour
         for (int i = 0; i < 30; i++)
         {
             string candidate = newsDate.AddDays(i).ToString("yyyy-MM-dd");
-            if (dateToDayMap.TryGetValue(candidate, out int dayIndex))
+            if (dateToDatasetDayMap.TryGetValue(candidate, out int dayIndex))
             {
                 return dayIndex;
             }
@@ -187,19 +195,26 @@ public class NewsManager : MonoBehaviour
         return -1;
     }
 
-    private void HandleDayChanged(int currentDay)
+    private void HandleDayChanged(int spoofedDay)
     {
-        if (dayToDateMap.TryGetValue(currentDay, out string dateStr) && headerDateText != null)
+        int activeDatasetDay = DaySimulationManager.Instance != null
+            ? DaySimulationManager.Instance.CurrentDatasetDay
+            : spoofedDay;
+
+        if (datasetDayToDateMap.TryGetValue(activeDatasetDay, out string dateStr) && headerDateText != null)
         {
             headerDateText.text = dateStr;
         }
 
         string activeTicker = SelectedStockData.StockTicker;
 
-        // Filter berita: hanya berita hingga Day aktif DAN sesuai dengan Ticker saham terpilih
-        activeAvailableNews = allNewsList.FindAll(n => 
-            n.MappedDay <= currentDay && 
-            (string.IsNullOrEmpty(activeTicker) || n.Ticker.Equals(activeTicker, StringComparison.OrdinalIgnoreCase))
+        // Tampilkan berita sampai CurrentDatasetDay aktif untuk ticker terpilih maupun pengumuman indeks LQ45
+        activeAvailableNews = allNewsList.FindAll(n =>
+            n.MappedDatasetDay <= activeDatasetDay &&
+            (string.IsNullOrEmpty(activeTicker) ||
+             n.Ticker.Equals(activeTicker, StringComparison.OrdinalIgnoreCase) ||
+             n.Ticker.Equals("INDEKS", StringComparison.OrdinalIgnoreCase) ||
+             n.Ticker.Equals("LQ45", StringComparison.OrdinalIgnoreCase))
         );
 
         currentNewsPageIndex = 0;
@@ -214,6 +229,7 @@ public class NewsManager : MonoBehaviour
         }
 
         int startIndex = currentNewsPageIndex * newsRows.Length;
+        int startDatasetDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.startDatasetDay : 1;
 
         for (int i = 0; i < newsRows.Length; i++)
         {
@@ -221,9 +237,10 @@ public class NewsManager : MonoBehaviour
             if (newsIndex < activeAvailableNews.Count && newsRows[i] != null)
             {
                 var news = activeAvailableNews[newsIndex];
-                string formattedDayOnly = $"Day {news.MappedDay}";
+                int relativeDay = Mathf.Max(1, news.MappedDatasetDay - startDatasetDay + 1);
+                string formattedLabel = $"{news.Date:dd MMM yyyy} (Day {relativeDay})";
 
-                newsRows[i].SetNews(news.Title, news.Description, formattedDayOnly);
+                newsRows[i].SetNews(news.Title, news.Description, formattedLabel);
             }
         }
     }

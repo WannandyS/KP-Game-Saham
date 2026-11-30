@@ -53,7 +53,6 @@ public class PortfolioUI : MonoBehaviour
 
     private void Awake()
     {
-        // Store original header texts before appending sorting arrows
         if (columnHeaders != null)
         {
             for (int i = 0; i < columnHeaders.Length; i++)
@@ -136,12 +135,10 @@ public class PortfolioUI : MonoBehaviour
             });
         }
 
-        // Apply sorting and build UI rows
         ApplySort();
         RebuildRowUI();
         UpdateHeaderVisuals();
 
-        // Update Account Summary Header
         float netWorth = cash + totalHoldingsGrossValue;
         float initialCash = PortfolioManager.Instance.startingCash;
         float totalProfitLoss = netWorth - initialCash;
@@ -166,9 +163,6 @@ public class PortfolioUI : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Called from OnClick() of Column Header buttons in UI
-    /// </summary>
     public void OnColumnHeaderClicked(int columnIndex)
     {
         SortColumn clickedColumn = (SortColumn)columnIndex;
@@ -180,7 +174,7 @@ public class PortfolioUI : MonoBehaviour
         else
         {
             currentSortColumn = clickedColumn;
-            isAscending = clickedColumn == SortColumn.Name; // Default ascending for Name, descending for numbers if preferred
+            isAscending = clickedColumn == SortColumn.Name;
         }
 
         ApplySort();
@@ -276,7 +270,7 @@ public class PortfolioUI : MonoBehaviour
                         data.averageBuyPrice,
                         data.totalInvested,
                         data.change24h,
-                        data.totalShares / PortfolioManager.SHARES_PER_LOT, // Lots owned
+                        data.totalShares / PortfolioManager.SHARES_PER_LOT,
                         data.currentPrice,
                         data.totalValue,
                         data.profitLoss
@@ -293,6 +287,11 @@ public class PortfolioUI : MonoBehaviour
 
         string searchName = stockSymbol.Trim().ToLower().Replace(".csv", "").Replace("_csv", "");
         TextAsset targetCsv = csvDatasets.Find(csv => csv != null && csv.name.Trim().ToLower().Replace(".csv", "").Replace("_csv", "") == searchName);
+
+        if (targetCsv == null)
+        {
+            targetCsv = Resources.Load<TextAsset>(stockSymbol.Trim().ToUpper());
+        }
 
         if (targetCsv == null) return;
 
@@ -319,15 +318,20 @@ public class PortfolioUI : MonoBehaviour
 
         if (closes.Count > 0)
         {
-            int currentDayLimit = (DaySimulationManager.Instance != null) ? Mathf.Min(DaySimulationManager.Instance.currentDay, closes.Count) : closes.Count;
+            // Gunakan CurrentDatasetDay agar sinkron dengan tanggal aktif di Market Overview & Chart
+            int activeDatasetDay = (DaySimulationManager.Instance != null)
+                ? DaySimulationManager.Instance.CurrentDatasetDay
+                : closes.Count;
 
-            if (currentDayLimit > 0)
+            int currentDayLimit = Mathf.Clamp(activeDatasetDay, 1, closes.Count);
+
+            latestPrice = closes[currentDayLimit - 1];
+
+            if (currentDayLimit > 1)
             {
-                latestPrice = closes[currentDayLimit - 1];
-
-                if (currentDayLimit > 1)
+                float prevPrice = closes[currentDayLimit - 2];
+                if (prevPrice > 0f)
                 {
-                    float prevPrice = closes[currentDayLimit - 2];
                     change24h = ((latestPrice - prevPrice) / prevPrice) * 100f;
                 }
             }

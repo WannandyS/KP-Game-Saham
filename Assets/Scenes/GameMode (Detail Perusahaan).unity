@@ -2907,6 +2907,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: ede05748ef15c93498d59d570df0b47f, type: 3}
   - {fileID: 4900000, guid: bb60e6282a483114a878ede1379a8f42, type: 3}
   - {fileID: 4900000, guid: 324d8d07f6b4b69448220e54df3cb3ec, type: 3}
+  - {fileID: 4900000, guid: d3f60f57a14370a42989c5fcd1cf4e85, type: 3}
   newsRows:
   - {fileID: 1987818482}
   - {fileID: 1488748012}
@@ -6358,7 +6359,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DaySimulationManager
   currentDay: 1
-  totalDays: 236
+  maxTradingDays: 50
+  startDatasetDay: 1
+  totalDatasetDays: 236
+  randomizeStartDayOnNewRun: 1
   clickCooldown: 0.25
 --- !u!4 &1116825327
 Transform:
@@ -7935,6 +7939,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: ede05748ef15c93498d59d570df0b47f, type: 3}
   - {fileID: 4900000, guid: bb60e6282a483114a878ede1379a8f42, type: 3}
   - {fileID: 4900000, guid: 324d8d07f6b4b69448220e54df3cb3ec, type: 3}
+  - {fileID: 4900000, guid: d3f60f57a14370a42989c5fcd1cf4e85, type: 3}
   newsRows:
   - {fileID: 1987818482}
   - {fileID: 1488748012}

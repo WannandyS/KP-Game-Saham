@@ -70,38 +70,61 @@ public class MarketOverviewController : MonoBehaviour
 
     private void OnEnable()
     {
-        SubscribeToDayManager();
+        SubscribeToManagers();
     }
 
     private void OnDisable()
     {
-        UnsubscribeFromDayManager();
+        UnsubscribeFromManagers();
     }
 
-    private void SubscribeToDayManager()
+    private void SubscribeToManagers()
     {
         if (DaySimulationManager.Instance != null)
         {
             DaySimulationManager.Instance.OnDayChanged -= HandleDayChanged;
             DaySimulationManager.Instance.OnDayChanged += HandleDayChanged;
         }
+
+        LQ45IndexManager indexMgr = LQ45IndexManager.Instance != null
+            ? LQ45IndexManager.Instance
+            : FindAnyObjectByType<LQ45IndexManager>();
+
+        if (indexMgr != null)
+        {
+            indexMgr.OnIndexConstituentsUpdated -= HandleIndexUpdated;
+            indexMgr.OnIndexConstituentsUpdated += HandleIndexUpdated;
+        }
     }
 
-    private void UnsubscribeFromDayManager()
+    private void UnsubscribeFromManagers()
     {
         if (DaySimulationManager.Instance != null)
         {
             DaySimulationManager.Instance.OnDayChanged -= HandleDayChanged;
         }
+
+        LQ45IndexManager indexMgr = LQ45IndexManager.Instance != null
+            ? LQ45IndexManager.Instance
+            : FindAnyObjectByType<LQ45IndexManager>();
+
+        if (indexMgr != null)
+        {
+            indexMgr.OnIndexConstituentsUpdated -= HandleIndexUpdated;
+        }
     }
 
     private void Start()
     {
-        SubscribeToDayManager();
+        SubscribeToManagers();
 
-        if (DaySimulationManager.Instance != null)
+        DaySimulationManager simMgr = DaySimulationManager.Instance != null
+            ? DaySimulationManager.Instance
+            : FindAnyObjectByType<DaySimulationManager>();
+
+        if (simMgr != null)
         {
-            UpdateMarketOverview(DaySimulationManager.Instance.currentDay, DaySimulationManager.Instance.CurrentDatasetDay);
+            UpdateMarketOverview(simMgr.currentDay, simMgr.CurrentDatasetDay);
         }
         else
         {
@@ -109,12 +132,25 @@ public class MarketOverviewController : MonoBehaviour
         }
     }
 
+    private void HandleIndexUpdated()
+    {
+        DaySimulationManager simMgr = DaySimulationManager.Instance != null
+            ? DaySimulationManager.Instance
+            : FindAnyObjectByType<DaySimulationManager>();
+
+        if (simMgr != null)
+        {
+            UpdateMarketOverview(simMgr.currentDay, simMgr.CurrentDatasetDay);
+        }
+    }
+
     private void HandleDayChanged(int spoofedDay)
     {
-        int datasetDay = DaySimulationManager.Instance != null
-            ? DaySimulationManager.Instance.CurrentDatasetDay
-            : spoofedDay;
+        DaySimulationManager simMgr = DaySimulationManager.Instance != null
+            ? DaySimulationManager.Instance
+            : FindAnyObjectByType<DaySimulationManager>();
 
+        int datasetDay = simMgr != null ? simMgr.CurrentDatasetDay : spoofedDay;
         UpdateMarketOverview(spoofedDay, datasetDay);
     }
 
@@ -128,6 +164,10 @@ public class MarketOverviewController : MonoBehaviour
 
         currentMarketData.Clear();
 
+        LQ45IndexManager indexMgr = LQ45IndexManager.Instance != null
+            ? LQ45IndexManager.Instance
+            : FindAnyObjectByType<LQ45IndexManager>();
+
         if (csvFiles != null)
         {
             int resolvedDatasetDay = Mathf.Max(1, datasetDay);
@@ -136,6 +176,14 @@ public class MarketOverviewController : MonoBehaviour
                 if (csvAsset == null) continue;
 
                 string stockSymbol = csvAsset.name;
+
+                // Exclude stocks that are not part of LQ45 on this dataset day
+                if (indexMgr != null &&
+                    !indexMgr.IsStockInLQ45OnDatasetDay(stockSymbol, resolvedDatasetDay))
+                {
+                    continue;
+                }
+
                 StockRowData data = ParseCSVForDay(csvAsset.text, stockSymbol, resolvedDatasetDay);
 
                 if (data != null)

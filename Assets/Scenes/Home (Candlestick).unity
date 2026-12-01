@@ -11580,7 +11580,7 @@ PrefabInstance:
       objectReference: {fileID: 1468666098}
     - target: {fileID: 1696503396084877808, guid: ca4568ae6cd86c943a804178993447a2, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: ExitGame
+      value: MainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 2767032573233449658, guid: ca4568ae6cd86c943a804178993447a2, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target

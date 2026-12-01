@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Home (Pelajaran).unity
     guid: 089bcf967126e2042854fd8d3ba5decc
   - enabled: 1
+    path: Assets/Scenes/Home (Kuis).unity
+    guid: ce78097b4a9e28a43af6dd83365abb3d
+  - enabled: 1
     path: Assets/Scenes/Home (Candlestick).unity
     guid: 72195a61f62219148b595753f96a924f
   - enabled: 1

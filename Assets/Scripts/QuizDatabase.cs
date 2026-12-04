@@ -7,9 +7,9 @@ public class QuizDatabase : ScriptableObject
 {
     public enum QuizCategory
     {
-        Candle,
-        BuySell,
-        IndexNews
+        tier0,
+        tier1,
+        tier2
     }
 
     public enum QuestionFormat
@@ -43,7 +43,7 @@ public class QuizDatabase : ScriptableObject
     public class QuizQuestion
     {
         [Header("Classification")]
-        public QuizCategory category = QuizCategory.Candle;
+        public QuizCategory category = QuizCategory.tier0;
         public QuestionFormat format = QuestionFormat.MultipleChoice;
 
         [Header("Question Content")]

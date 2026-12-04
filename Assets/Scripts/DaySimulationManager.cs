@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class DaySimulationManager : MonoBehaviour
 {
@@ -21,6 +22,10 @@ public class DaySimulationManager : MonoBehaviour
     [Tooltip("Randomize startDatasetDay on a new run.")]
     public bool randomizeStartDayOnNewRun = true;
 
+    [Header("Scene Navigation")]
+    [Tooltip("Nama scene Leaderboard tujuan ketika Day 50 selesai.")]
+    public string leaderboardSceneName = "Leaderboard";
+
     [Header("Debounce / Cooldown Settings")]
     public float clickCooldown = 0.25f;
 
@@ -33,6 +38,7 @@ public class DaySimulationManager : MonoBehaviour
     public event Action OnTradingSessionCompleted;
 
     private float lastClickTime = 0f;
+    private bool hasSubmittedFinalResult = false;
 
     private void Awake()
     {
@@ -70,6 +76,8 @@ public class DaySimulationManager : MonoBehaviour
         }
 
         currentDay = 1;
+        hasSubmittedFinalResult = false;
+        WarningPopUp.ResetShownWarnings();
         NotifyDayChanged();
     }
 
@@ -77,6 +85,7 @@ public class DaySimulationManager : MonoBehaviour
     {
         startDatasetDay = Mathf.Clamp(loadedStartDatasetDay, 1, totalDatasetDays);
         currentDay = Mathf.Clamp(loadedSpoofedDay, 1, maxTradingDays);
+        hasSubmittedFinalResult = false;
         NotifyDayChanged();
     }
 
@@ -87,17 +96,18 @@ public class DaySimulationManager : MonoBehaviour
 
         lastClickTime = Time.unscaledTime;
 
+        // Jika sudah di Day 50 dan pemain menekan Next Day untuk menyelesaikan sesi
         if (currentDay >= maxTradingDays)
         {
-            Debug.Log($"[DaySimulationManager] Reached {maxTradingDays}-day cap. Showing final result.");
-            OnTradingSessionCompleted?.Invoke();
+            Debug.Log($"[DaySimulationManager] Reached {maxTradingDays}-day cap. Completing run and opening Leaderboard.");
+            CompleteSimulationAndOpenLeaderboard();
             return;
         }
 
         if (CurrentDatasetDay >= totalDatasetDays)
         {
-            Debug.LogWarning("[DaySimulationManager] Reached end of CSV dataset.");
-            OnTradingSessionCompleted?.Invoke();
+            Debug.LogWarning("[DaySimulationManager] Reached end of CSV dataset. Opening Leaderboard.");
+            CompleteSimulationAndOpenLeaderboard();
             return;
         }
 
@@ -135,6 +145,50 @@ public class DaySimulationManager : MonoBehaviour
     public void RefreshCurrentDay()
     {
         NotifyDayChanged();
+    }
+
+    public void CompleteSimulationAndOpenLeaderboard()
+    {
+        if (!hasSubmittedFinalResult)
+        {
+            hasSubmittedFinalResult = true;
+
+            string user = SaveSystemManager.Instance != null && !string.IsNullOrWhiteSpace(SaveSystemManager.Instance.CurrentLoggedInUser)
+                ? SaveSystemManager.Instance.CurrentLoggedInUser
+                : "Player";
+
+            string saveName = SaveSystemManager.Instance != null && !string.IsNullOrWhiteSpace(SaveSystemManager.Instance.ActiveSaveName)
+                ? SaveSystemManager.Instance.ActiveSaveName
+                : $"Simulasi {maxTradingDays} Hari";
+
+            float startCash = PortfolioManager.Instance != null ? PortfolioManager.Instance.startingCash : 100000000f;
+            float finalNetWorth = PortfolioManager.Instance != null ? PortfolioManager.Instance.GetTotalNetWorth() : startCash;
+            int totalTx = PortfolioManager.Instance != null ? PortfolioManager.Instance.TransactionHistory.Count : 0;
+
+            if (LeaderboardManager.Instance != null)
+            {
+                LeaderboardManager.Instance.SubmitRunResult(
+                    username: user,
+                    saveName: saveName,
+                    startingCash: startCash,
+                    finalNetWorth: finalNetWorth,
+                    totalTransactions: totalTx,
+                    keepOnlyBestPerUser: true
+                );
+            }
+
+            if (SaveSystemManager.Instance != null && !string.IsNullOrEmpty(SaveSystemManager.Instance.ActiveSaveId))
+            {
+                SaveSystemManager.Instance.SaveGame(saveName, SaveSystemManager.Instance.ActiveSaveId);
+            }
+        }
+
+        OnTradingSessionCompleted?.Invoke();
+
+        if (!string.IsNullOrWhiteSpace(leaderboardSceneName))
+        {
+            SceneManager.LoadScene(leaderboardSceneName);
+        }
     }
 
     private void NotifyDayChanged()

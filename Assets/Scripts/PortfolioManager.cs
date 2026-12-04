@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
@@ -45,6 +46,8 @@ public class PortfolioManager : MonoBehaviour
 
     private readonly Dictionary<string, Position> holdings = new Dictionary<string, Position>();
     private readonly List<TransactionRecord> transactionHistory = new List<TransactionRecord>();
+
+    public IReadOnlyList<TransactionRecord> TransactionHistory => transactionHistory;
 
     public event Action OnPortfolioUpdated;
 
@@ -186,7 +189,7 @@ public class PortfolioManager : MonoBehaviour
         }
 
         Position pos = holdings[cleanName];
-        
+
         float costBasisPerShare = pos.AverageBuyPrice; // Captures the exact portfolio average buy price right now!
         float grossRevenue = sharesToSell * pricePerShare;
         float fee = grossRevenue * sellFeeRate;
@@ -212,7 +215,7 @@ public class PortfolioManager : MonoBehaviour
             grossAmount = grossRevenue,
             feeAmount = fee,
             totalAmount = netRevenue,
-            costBasisPerShare = costBasisPerShare 
+            costBasisPerShare = costBasisPerShare
         });
 
         OnPortfolioUpdated?.Invoke();
@@ -224,6 +227,66 @@ public class PortfolioManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Menghitung Total Aset Akhir (Net Worth) = Cash Tersisa + Nilai Pasar Saham yang Masih Dipegang.
+    /// </summary>
+    public float GetTotalNetWorth()
+    {
+        int activeDatasetDay = DaySimulationManager.Instance != null
+            ? DaySimulationManager.Instance.CurrentDatasetDay
+            : 1;
+
+        float totalEquityValue = 0f;
+
+        foreach (var kvp in holdings)
+        {
+            Position pos = kvp.Value;
+            if (pos.totalShares <= 0) continue;
+
+            float marketPrice = GetLatestClosePriceForTicker(pos.stockSymbol, activeDatasetDay);
+            if (marketPrice <= 0f)
+            {
+                marketPrice = pos.AverageBuyPrice;
+            }
+
+            totalEquityValue += pos.totalShares * marketPrice;
+        }
+
+        return currentCash + totalEquityValue;
+    }
+
+    private float GetLatestClosePriceForTicker(string ticker, int datasetDay)
+    {
+        TextAsset csv = Resources.Load<TextAsset>(ticker);
+        if (csv == null) return 0f;
+
+        string[] lines = csv.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length <= 1) return 0f;
+
+        string[] headers = lines[0].Split(',');
+        int closeIndex = -1;
+        for (int i = 0; i < headers.Length; i++)
+        {
+            if (headers[i].Trim().Trim('"').Equals("Close", StringComparison.OrdinalIgnoreCase))
+            {
+                closeIndex = i;
+                break;
+            }
+        }
+
+        if (closeIndex == -1) return 0f;
+
+        int rowIndex = Mathf.Clamp(datasetDay, 1, lines.Length - 1);
+        string[] cols = lines[rowIndex].Split(',');
+        if (cols.Length > closeIndex &&
+            float.TryParse(cols[closeIndex].Trim().Trim('"'), NumberStyles.Float, CultureInfo.InvariantCulture, out float closePrice))
+        {
+            return closePrice;
+        }
+
+        return 0f;
     }
 
     public Dictionary<string, Position> GetAllHoldings() => holdings;

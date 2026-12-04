@@ -46,6 +46,11 @@ public class NewsManager : MonoBehaviour
             priceCsvAsset = SelectedStockData.PriceCsvAsset;
         }
 
+        if (priceCsvAsset == null)
+        {
+            priceCsvAsset = Resources.Load<TextAsset>("BBCA");
+        }
+
         allNewsList.Clear();
         dateToDatasetDayMap.Clear();
         datasetDayToDateMap.Clear();
@@ -99,11 +104,18 @@ public class NewsManager : MonoBehaviour
                 string[] columns = line.Split(',');
                 if (columns.Length > 0)
                 {
-                    string dateStr = columns[0].Trim().Trim('"');
-                    if (!dateToDatasetDayMap.ContainsKey(dateStr))
+                    string rawDate = columns[0].Trim().Trim('"');
+                    string normalizedKey = rawDate;
+
+                    if (TryParseFlexibleDate(rawDate, out DateTime parsedDt))
                     {
-                        dateToDatasetDayMap.Add(dateStr, dayCounter);
-                        datasetDayToDateMap.Add(dayCounter, dateStr);
+                        normalizedKey = parsedDt.ToString("yyyy-MM-dd");
+                    }
+
+                    if (!dateToDatasetDayMap.ContainsKey(normalizedKey))
+                    {
+                        dateToDatasetDayMap.Add(normalizedKey, dayCounter);
+                        datasetDayToDateMap.Add(dayCounter, normalizedKey);
                     }
                     dayCounter++;
                 }
@@ -146,14 +158,7 @@ public class NewsManager : MonoBehaviour
             string title = columns[2].Trim().Replace("[]", "").Trim();
             string description = columns[3].Trim();
 
-            string[] formats = new string[]
-            {
-                "M/d/yyyy", "d/M/yyyy", "MM/dd/yyyy", "dd/MM/yyyy",
-                "M/d/yyyy HH:mm:ss", "d/M/yyyy HH:mm:ss",
-                "yyyy-MM-dd", "d MMM yyyy"
-            };
-
-            if (DateTime.TryParseExact(rawDateStr, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+            if (TryParseFlexibleDate(rawDateStr, out DateTime parsedDate))
             {
                 string keyDate = parsedDate.ToString("yyyy-MM-dd");
 
@@ -201,9 +206,9 @@ public class NewsManager : MonoBehaviour
             ? DaySimulationManager.Instance.CurrentDatasetDay
             : spoofedDay;
 
-        if (datasetDayToDateMap.TryGetValue(activeDatasetDay, out string dateStr) && headerDateText != null)
+        if (headerDateText != null)
         {
-            headerDateText.text = dateStr;
+            headerDateText.text = $"Day {Mathf.Max(1, spoofedDay)}";
         }
 
         string activeTicker = SelectedStockData.StockTicker;
@@ -238,9 +243,9 @@ public class NewsManager : MonoBehaviour
             {
                 var news = activeAvailableNews[newsIndex];
                 int relativeDay = Mathf.Max(1, news.MappedDatasetDay - startDatasetDay + 1);
-                string formattedLabel = $"{news.Date:dd MMM yyyy} (Day {relativeDay})";
+                string formattedDayOnly = $"Day {relativeDay}";
 
-                newsRows[i].SetNews(news.Title, news.Description, formattedLabel);
+                newsRows[i].SetNews(news.Title, news.Description, formattedDayOnly);
             }
         }
     }
@@ -261,6 +266,24 @@ public class NewsManager : MonoBehaviour
             currentNewsPageIndex++;
             RefreshNewsUI();
         }
+    }
+
+    private bool TryParseFlexibleDate(string rawDate, out DateTime parsedDate)
+    {
+        string clean = rawDate.Trim();
+        string[] formats = new string[]
+        {
+            "M/d/yyyy", "d/M/yyyy", "MM/dd/yyyy", "dd/MM/yyyy",
+            "M/d/yyyy HH:mm:ss", "d/M/yyyy HH:mm:ss",
+            "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "d MMM yyyy"
+        };
+
+        if (DateTime.TryParseExact(clean, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate))
+        {
+            return true;
+        }
+
+        return DateTime.TryParse(clean, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
     }
 
     private List<string[]> ParseCsvWithQuotes(string csvText)

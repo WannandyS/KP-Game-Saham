@@ -15,9 +15,18 @@ public class LQ45IndexManager : MonoBehaviour
         public DateTime effectiveDate;
         public int mappedDatasetDay;
         public string ticker;
-        public bool isAddition; // true = Added to LQ45, false = Removed from LQ45
+        public bool isAddition; // true = Masuk LQ45, false = Keluar LQ45
         public string title;
         public string description;
+    }
+
+    public class EvaluationSummary
+    {
+        public DateTime effectiveDate;
+        public int effectiveDatasetDay;
+        public int daysRemaining; // 5 = H-5 sebelum evaluasi, 0 = Hari H evaluasi
+        public List<string> removedTickers = new List<string>();
+        public List<string> addedTickers = new List<string>();
     }
 
     [Header("CSV References (Optional if placed in Assets/Resources)")]
@@ -28,13 +37,6 @@ public class LQ45IndexManager : MonoBehaviour
     private readonly Dictionary<int, DateTime> datasetDayToDate = new Dictionary<int, DateTime>();
     private readonly List<IndexChangeEvent> indexEvents = new List<IndexChangeEvent>();
     private readonly HashSet<string> trackedIndexTickers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> IgnoredUppercaseWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-    {
-        "YANG", "DARI", "PADA", "DAN", "ATAU", "UNTUK", "OLEH", "AKAN", "BISA", "JUGA",
-        "HARI", "BULAN", "TAHUN", "BURSA", "RESMI", "SECARA", "DALAM", "TIDAK", "BAHW",
-        "BAHWA", "SAHAM", "EMITEN", "INDEKS", "LQ45", "EVALUASI", "PENGUMUMAN", "PERIODE"
-    };
 
     public event Action OnIndexConstituentsUpdated;
 
@@ -89,24 +91,8 @@ public class LQ45IndexManager : MonoBehaviour
 
     private void AutoLoadCsvFromResourcesIfNeeded()
     {
-        TextAsset[] allAssets = null;
-
-        if (indexScheduleCsv == null)
-        {
-            allAssets = Resources.LoadAll<TextAsset>("");
-            foreach (TextAsset asset in allAssets)
-            {
-                if (asset != null && asset.name.IndexOf("INDEKS", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    indexScheduleCsv = asset;
-                    break;
-                }
-            }
-        }
-
         if (referencePriceCsv == null)
         {
-            // Prefer BBCA or any valid stock price CSV (must have "Close" header and NOT be INDEKS)
             TextAsset candidate = Resources.Load<TextAsset>("BBCA");
             if (IsValidPriceCsv(candidate))
             {
@@ -114,7 +100,7 @@ public class LQ45IndexManager : MonoBehaviour
             }
             else
             {
-                if (allAssets == null) allAssets = Resources.LoadAll<TextAsset>("");
+                TextAsset[] allAssets = Resources.LoadAll<TextAsset>("");
                 foreach (TextAsset asset in allAssets)
                 {
                     if (IsValidPriceCsv(asset))
@@ -168,9 +154,10 @@ public class LQ45IndexManager : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(rawTicker)) return "";
         string clean = rawTicker.Trim();
-        clean = Regex.Replace(clean, @"(?i)(\.csv|_csv)$", "");
+        clean = Regex.Replace(clean, @"(?i)(\.jk|\.csv|_csv)$", "");
         clean = Regex.Replace(clean, @"\s+", "");
-        return clean.ToUpperInvariant();
+        Match m = Regex.Match(clean.ToUpperInvariant(), @"^[A-Z]{4}");
+        return m.Success ? m.Value : clean.ToUpperInvariant();
     }
 
     public void InitializeIndexSchedule()
@@ -183,7 +170,39 @@ public class LQ45IndexManager : MonoBehaviour
         trackedIndexTickers.Clear();
 
         ParseReferenceDates();
-        ParseIndexScheduleCsv();
+        RegisterBuiltInSchedule();
+    }
+
+    private void RegisterBuiltInSchedule()
+    {
+        // 1/22/2025: Keluar BUKA, INTP, MTEL | Masuk CTRA, JPFA, MAPA
+        DateTime jan22 = new DateTime(2025, 1, 22);
+        int jan22Day = ResolveDatasetDay(jan22);
+        string jan22Desc = "Bursa Secara resmi mengeluarkan BUKA, INTP, dan MTEL dari perhitungan indeks dan memasukkan CTRA, JPFA dan MAPA sebagai penggantinya";
+        foreach (string t in new[] { "BUKA", "INTP", "MTEL" })
+            RegisterEvent(jan22, jan22Day, t, false, "Evaluasi Indeks", jan22Desc);
+        foreach (string t in new[] { "CTRA", "JPFA", "MAPA" })
+            RegisterEvent(jan22, jan22Day, t, true, "Evaluasi Indeks", jan22Desc);
+
+        // 7/25/2025: Keluar ESSA, SIDO | Masuk AADI, SCMA
+        DateTime jul25 = new DateTime(2025, 7, 25);
+        int jul25Day = ResolveDatasetDay(jul25);
+        string jul25Desc = "Bursa mengumumkan evaluasi indeks dan indeks mengalami perubahan dimana ESSA dan SIDO keluar dari perhitungan indeks dan AADI dan SCMA masuk ke perhitungan indeks";
+        foreach (string t in new[] { "ESSA", "SIDO" })
+            RegisterEvent(jul25, jul25Day, t, false, "Evaluasi Indeks", jul25Desc);
+        foreach (string t in new[] { "AADI", "SCMA" })
+            RegisterEvent(jul25, jul25Day, t, true, "Evaluasi Indeks", jul25Desc);
+
+        // 10/27/2025: Keluar ARTO, BRIS, JSMR, MAPA, SMRA | Masuk BUMI, DSSA, EMTK, HEAL, NCKL
+        DateTime oct27 = new DateTime(2025, 10, 27);
+        int oct27Day = ResolveDatasetDay(oct27);
+        string oct27Desc = "Bursa Secara resmi mengeluarkan ARTO, BRIS, JSMR, MAPA dan SMRA dari perhitungan indeks dan memasukkan BUMI, DSSA, EMTK, HEAL dan NCKL";
+        foreach (string t in new[] { "ARTO", "BRIS", "JSMR", "MAPA", "SMRA" })
+            RegisterEvent(oct27, oct27Day, t, false, "Evaluasi Indeks", oct27Desc);
+        foreach (string t in new[] { "BUMI", "DSSA", "EMTK", "HEAL", "NCKL" })
+            RegisterEvent(oct27, oct27Day, t, true, "Evaluasi Indeks", oct27Desc);
+
+        indexEvents.Sort((a, b) => a.effectiveDate.CompareTo(b.effectiveDate));
     }
 
     private void ParseReferenceDates()
@@ -223,7 +242,6 @@ public class LQ45IndexManager : MonoBehaviour
             }
         }
 
-        // Preserve exact row order of the CSV (1-based datasetDay)
         for (int i = 0; i < parsedDates.Count; i++)
         {
             int dayIndex = i + 1;
@@ -232,111 +250,6 @@ public class LQ45IndexManager : MonoBehaviour
             dateToDatasetDay[key] = dayIndex;
             datasetDayToDate[dayIndex] = dt;
         }
-    }
-
-    private void ParseIndexScheduleCsv()
-    {
-        if (indexScheduleCsv == null)
-        {
-            Debug.LogError("[LQ45IndexManager] indexScheduleCsv not found! Copy 'NewsData.xlsx - INDEKS.csv' into Assets/Resources.");
-            return;
-        }
-
-        List<string[]> rows = ParseCsvWithQuotes(indexScheduleCsv.text);
-        bool isHeader = true;
-
-        foreach (string[] cols in rows)
-        {
-            if (isHeader)
-            {
-                isHeader = false;
-                continue;
-            }
-
-            if (cols.Length < 4) continue;
-
-            string rawDate = cols[0].Trim();
-            string colCompany = CleanTicker(cols[1]);
-            string title = cols[2].Trim();
-            string description = cols[3].Trim();
-
-            if (!TryParseFlexibleDate(rawDate, out DateTime effectiveDate)) continue;
-            int mappedDay = ResolveDatasetDay(effectiveDate);
-
-            if (!string.IsNullOrEmpty(colCompany) && colCompany != "INDEKS" && colCompany != "LQ45")
-            {
-                bool isAdd = !description.ToLowerInvariant().Contains("keluar");
-                RegisterEvent(effectiveDate, mappedDay, colCompany, isAdd, title, description);
-                continue;
-            }
-
-            ExtractEventsFromSentence(effectiveDate, mappedDay, title, description);
-        }
-
-        indexEvents.Sort((a, b) => a.effectiveDate.CompareTo(b.effectiveDate));
-
-        if (datasetDayToDate.Count > 0)
-        {
-            Debug.Log($"[LQ45IndexManager] Ready ({referencePriceCsv.name}): Day 1 = {datasetDayToDate[1]:yyyy-MM-dd}, Last Day {datasetDayToDate.Count} = {datasetDayToDate[datasetDayToDate.Count]:yyyy-MM-dd}. Events: {indexEvents.Count}, Tracked Tickers: {trackedIndexTickers.Count}");
-        }
-    }
-
-    private void ExtractEventsFromSentence(DateTime effectiveDate, int mappedDay, string title, string description)
-    {
-        string lower = description.ToLowerInvariant();
-        if (lower.Contains("tidak mengalami perubahan"))
-        {
-            return;
-        }
-
-        string removedPart = "";
-        string addedPart = "";
-
-        int idxMemasukkan = lower.IndexOf("memasukkan");
-        int idxMasuk = lower.IndexOf(" masuk");
-        int splitIdx = idxMemasukkan != -1 ? idxMemasukkan : idxMasuk;
-
-        if (splitIdx != -1)
-        {
-            removedPart = description.Substring(0, splitIdx);
-            addedPart = description.Substring(splitIdx);
-        }
-        else if (lower.Contains("keluar"))
-        {
-            removedPart = description;
-        }
-        else
-        {
-            addedPart = description;
-        }
-
-        foreach (string ticker in ExtractTickersFromText(removedPart))
-        {
-            RegisterEvent(effectiveDate, mappedDay, ticker, false, title, description);
-        }
-
-        foreach (string ticker in ExtractTickersFromText(addedPart))
-        {
-            RegisterEvent(effectiveDate, mappedDay, ticker, true, title, description);
-        }
-    }
-
-    private List<string> ExtractTickersFromText(string textFragment)
-    {
-        List<string> foundTickers = new List<string>();
-        if (string.IsNullOrWhiteSpace(textFragment)) return foundTickers;
-
-        MatchCollection matches = Regex.Matches(textFragment, @"\b[A-Z]{4}\b");
-        foreach (Match m in matches)
-        {
-            string candidate = m.Value.ToUpperInvariant();
-            if (!IgnoredUppercaseWords.Contains(candidate) && !foundTickers.Contains(candidate))
-            {
-                foundTickers.Add(candidate);
-            }
-        }
-
-        return foundTickers;
     }
 
     private void RegisterEvent(DateTime effectiveDate, int mappedDay, string ticker, bool isAddition, string title, string description)
@@ -401,11 +314,7 @@ public class LQ45IndexManager : MonoBehaviour
         List<IndexChangeEvent> tickerHistory = indexEvents.FindAll(e => e.ticker == ticker);
         if (tickerHistory.Count == 0) return true;
 
-        // Initial state BEFORE the earliest scheduled change:
-        // If first event is ADDITION (isAddition == true), stock was NOT in LQ45 before that date (false).
-        // If first event is REMOVAL (isAddition == false), stock WAS in LQ45 before that date (true).
         bool isCurrentlyActive = !tickerHistory[0].isAddition;
-
         bool hasReferenceCalendar = datasetDayToDate.TryGetValue(datasetDay, out DateTime currentDate);
 
         foreach (var ev in tickerHistory)
@@ -437,6 +346,65 @@ public class LQ45IndexManager : MonoBehaviour
         return isCurrentlyActive;
     }
 
+    /// <summary>
+    /// Mengecek apakah hari simulasi saat ini bertepatan dengan H-5 (daysRemaining == 5) atau Hari H (daysRemaining == 0) evaluasi indeks LQ45.
+    /// </summary>
+    public bool TryGetEvaluationReminder(int currentDatasetDay, out EvaluationSummary summary)
+    {
+        summary = null;
+        if (indexEvents.Count == 0)
+        {
+            InitializeIndexSchedule();
+        }
+
+        List<DateTime> uniqueEvalDates = new List<DateTime>();
+        foreach (var ev in indexEvents)
+        {
+            if (!uniqueEvalDates.Contains(ev.effectiveDate.Date))
+            {
+                uniqueEvalDates.Add(ev.effectiveDate.Date);
+            }
+        }
+
+        foreach (DateTime evalDate in uniqueEvalDates)
+        {
+            int targetDatasetDay = ResolveDatasetDay(evalDate);
+            if (targetDatasetDay <= 0) continue;
+
+            int diffDays = targetDatasetDay - currentDatasetDay;
+
+            if (diffDays == 5 || diffDays == 0)
+            {
+                summary = new EvaluationSummary
+                {
+                    effectiveDate = evalDate,
+                    effectiveDatasetDay = targetDatasetDay,
+                    daysRemaining = diffDays
+                };
+
+                foreach (var ev in indexEvents)
+                {
+                    if (ev.effectiveDate.Date != evalDate.Date) continue;
+
+                    if (ev.isAddition)
+                    {
+                        if (!summary.addedTickers.Contains(ev.ticker))
+                            summary.addedTickers.Add(ev.ticker);
+                    }
+                    else
+                    {
+                        if (!summary.removedTickers.Contains(ev.ticker))
+                            summary.removedTickers.Add(ev.ticker);
+                    }
+                }
+
+                return summary.removedTickers.Count > 0 || summary.addedTickers.Count > 0;
+            }
+        }
+
+        return false;
+    }
+
     private bool TryParseFlexibleDate(string rawDate, out DateTime parsedDate)
     {
         string clean = rawDate.Trim();
@@ -453,51 +421,5 @@ public class LQ45IndexManager : MonoBehaviour
         }
 
         return DateTime.TryParse(clean, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
-    }
-
-    private List<string[]> ParseCsvWithQuotes(string csvText)
-    {
-        List<string[]> rows = new List<string[]>();
-        List<string> fields = new List<string>();
-        string current = "";
-        bool inQuotes = false;
-
-        for (int i = 0; i < csvText.Length; i++)
-        {
-            char c = csvText[i];
-
-            if (c == '"')
-            {
-                inQuotes = !inQuotes;
-            }
-            else if (c == ',' && !inQuotes)
-            {
-                fields.Add(current);
-                current = "";
-            }
-            else if ((c == '\n' || c == '\r') && !inQuotes)
-            {
-                if (c == '\r' && i + 1 < csvText.Length && csvText[i + 1] == '\n') i++;
-                fields.Add(current);
-                if (fields.Count > 1 || !string.IsNullOrWhiteSpace(fields[0]))
-                {
-                    rows.Add(fields.ToArray());
-                }
-                fields = new List<string>();
-                current = "";
-            }
-            else
-            {
-                current += c;
-            }
-        }
-
-        if (!string.IsNullOrEmpty(current) || fields.Count > 0)
-        {
-            fields.Add(current);
-            rows.Add(fields.ToArray());
-        }
-
-        return rows;
     }
 }

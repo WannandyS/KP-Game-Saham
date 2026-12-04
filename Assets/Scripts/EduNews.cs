@@ -18,6 +18,7 @@ public class EduChronoNewsUI : MonoBehaviour
         public string description;
         public int datasetDay;
         public int spoofedDay;
+        public int sourceOrder;
     }
 
     [Serializable]
@@ -87,13 +88,11 @@ public class EduChronoNewsUI : MonoBehaviour
 
     private void Start()
     {
-        // Guarantees subscription even if DaySimulationManager.Awake() ran after this object's OnEnable()
         TrySubscribeAndSync();
     }
 
     private void Update()
     {
-        // Safety net if DaySimulationManager spawns or enables lazily
         if (!isSubscribedToDayManager && DaySimulationManager.Instance != null)
         {
             TrySubscribeAndSync();
@@ -197,6 +196,7 @@ public class EduChronoNewsUI : MonoBehaviour
             : 1;
 
         cachedStartDatasetDay = startDatasetDay;
+        int orderCounter = 0;
 
         foreach (TextAsset csv in newsCsvAssets)
         {
@@ -216,7 +216,6 @@ public class EduChronoNewsUI : MonoBehaviour
                 int mappedDatasetDay = ResolveDatasetDay(parsedDate);
                 if (mappedDatasetDay <= 0) continue;
 
-                // Keep only news occurring on or after the randomized startDatasetDay
                 if (mappedDatasetDay < startDatasetDay) continue;
 
                 int spoofedDay = (mappedDatasetDay - startDatasetDay) + 1;
@@ -228,16 +227,22 @@ public class EduChronoNewsUI : MonoBehaviour
                     title = CleanCell(cols[2]).Replace("[]", "").Trim(),
                     description = CleanCell(cols[3]),
                     datasetDay = mappedDatasetDay,
-                    spoofedDay = spoofedDay
+                    spoofedDay = spoofedDay,
+                    sourceOrder = orderCounter++
                 });
             }
         }
 
-        // Chronological order: earliest spoofed day first
+        // Chronological order: earliest spoofed day first, deterministic tie-breaker
         allParsedNews.Sort((a, b) =>
         {
             int dayCmp = a.spoofedDay.CompareTo(b.spoofedDay);
-            return dayCmp != 0 ? dayCmp : a.date.CompareTo(b.date);
+            if (dayCmp != 0) return dayCmp;
+
+            int dateCmp = a.date.CompareTo(b.date);
+            if (dateCmp != 0) return dateCmp;
+
+            return a.sourceOrder.CompareTo(b.sourceOrder);
         });
     }
 
@@ -259,7 +264,6 @@ public class EduChronoNewsUI : MonoBehaviour
 
     private void HandleDayChanged(int spoofedDay)
     {
-        // If startDatasetDay changed (e.g. a new random run started or save loaded), re-map spoofed days
         if (DaySimulationManager.Instance != null)
         {
             int currentStartDay = Mathf.Max(1, DaySimulationManager.Instance.startDatasetDay);
@@ -414,7 +418,15 @@ public class EduChronoNewsUI : MonoBehaviour
             char c = csvText[i];
             if (c == '"')
             {
-                inQuotes = !inQuotes;
+                if (inQuotes && i + 1 < csvText.Length && csvText[i + 1] == '"')
+                {
+                    field.Append('"');
+                    i++;
+                }
+                else
+                {
+                    inQuotes = !inQuotes;
+                }
             }
             else if (c == ',' && !inQuotes)
             {

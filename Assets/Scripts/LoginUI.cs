@@ -99,27 +99,18 @@ public class LoginSceneUI : MonoBehaviour
                 loggedInUserText.text = $"Account: {SaveSystemManager.Instance.CurrentLoggedInUser}";
             }
 
-            List<SaveSystemManager.PlayerSaveGameData> saves = SaveSystemManager.Instance.GetCurrentUserSaves();
-            bool hasExistingSave = saves.Count > 0;
-            bool tutorialDone = SaveSystemManager.Instance.IsTutorialCompleted;
-
-            bool canCreateNewSave = !hasExistingSave || tutorialDone;
-
+            // Selalu izinkan pembuatan save file baru maupun memuat save lama
             if (newGameButton != null)
             {
-                newGameButton.interactable = canCreateNewSave;
+                newGameButton.interactable = true;
             }
 
             if (newSaveNameInput != null)
             {
-                newSaveNameInput.interactable = canCreateNewSave;
-                if (!canCreateNewSave)
+                newSaveNameInput.interactable = true;
+                if (newSaveNameInput.placeholder is TMP_Text placeholderText)
                 {
-                    newSaveNameInput.text = "";
-                    if (newSaveNameInput.placeholder is TMP_Text placeholderText)
-                    {
-                        placeholderText.text = "Selesaikan Tutorial Dulu!";
-                    }
+                    placeholderText.text = "Nama Save Baru...";
                 }
             }
 

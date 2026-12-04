@@ -13,7 +13,7 @@ public class QuizController : MonoBehaviour
     {
         SingleCategory,
         MixedAll,
-        SequentialProgression // Candle -> BuySell -> IndexNews -> Mixed
+        SequentialProgression 
     }
 
     [Serializable]
@@ -27,7 +27,7 @@ public class QuizController : MonoBehaviour
     [Header("Database & Mode")]
     public QuizDatabase database;
     public QuizMode defaultMode = QuizMode.SingleCategory;
-    public QuizDatabase.QuizCategory startingCategory = QuizDatabase.QuizCategory.Candle;
+    public QuizDatabase.QuizCategory startingCategory = QuizDatabase.QuizCategory.tier0;
     [Tooltip("Used only when Mode is SequentialProgression")]
     public int questionsPerStage = 5;
 
@@ -137,9 +137,9 @@ public class QuizController : MonoBehaviour
 
     // --- PUBLIC ENTRY POINTS FOR UI BUTTONS ---
 
-    public void StartCandleQuiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.Candle);
-    public void StartBuySellQuiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.BuySell);
-    public void StartIndexNewsQuiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.IndexNews);
+    public void StartTier0Quiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.tier0);
+    public void StartTier1Quiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.tier1);
+    public void StartTier2Quiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.tier2);
 
     public void StartCategoryQuiz(QuizDatabase.QuizCategory category)
     {
@@ -164,7 +164,7 @@ public class QuizController : MonoBehaviour
     {
         EnsureDatabaseLoaded();
         activeMode = QuizMode.SequentialProgression;
-        activeCategory = QuizDatabase.QuizCategory.Candle;
+        activeCategory = QuizDatabase.QuizCategory.tier0;
         inMixedPhase = false;
         ResetStatsAndRefillQueue();
         LoadNextQuestion();
@@ -265,13 +265,13 @@ public class QuizController : MonoBehaviour
         answeredInCurrentStage = 0;
         switch (activeCategory)
         {
-            case QuizDatabase.QuizCategory.Candle:
-                activeCategory = QuizDatabase.QuizCategory.BuySell;
+            case QuizDatabase.QuizCategory.tier0:
+                activeCategory = QuizDatabase.QuizCategory.tier0;
                 break;
-            case QuizDatabase.QuizCategory.BuySell:
-                activeCategory = QuizDatabase.QuizCategory.IndexNews;
+            case QuizDatabase.QuizCategory.tier1:
+                activeCategory = QuizDatabase.QuizCategory.tier1;
                 break;
-            case QuizDatabase.QuizCategory.IndexNews:
+            case QuizDatabase.QuizCategory.tier2:
                 inMixedPhase = true;
                 break;
         }
@@ -282,9 +282,9 @@ public class QuizController : MonoBehaviour
     {
         switch (cat)
         {
-            case QuizDatabase.QuizCategory.Candle: return "Kuis 1: Candle";
-            case QuizDatabase.QuizCategory.BuySell: return "Kuis 2: Jual Beli";
-            case QuizDatabase.QuizCategory.IndexNews: return "Kuis 3: Basic, Indeks & News";
+            case QuizDatabase.QuizCategory.tier0: return "Kuis Level : Mudah";
+            case QuizDatabase.QuizCategory.tier1: return "Kuis Level : Sedang";
+            case QuizDatabase.QuizCategory.tier2: return "Kuis Level : Sulit";
             default: return cat.ToString();
         }
     }

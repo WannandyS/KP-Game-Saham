@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class QuizController : MonoBehaviour
@@ -13,7 +14,11 @@ public class QuizController : MonoBehaviour
     {
         SingleCategory,
         MixedAll,
+<<<<<<< Updated upstream
         SequentialProgression // Candle -> BuySell -> IndexNews -> Mixed
+=======
+        SequentialProgression
+>>>>>>> Stashed changes
     }
 
     [Serializable]
@@ -30,6 +35,15 @@ public class QuizController : MonoBehaviour
     public QuizDatabase.QuizCategory startingCategory = QuizDatabase.QuizCategory.Candle;
     [Tooltip("Used only when Mode is SequentialProgression")]
     public int questionsPerStage = 5;
+
+    [Header("Questions Per Quiz Session (0 = Unlimited)")]
+    public int tier0QuestionsPerQuiz = 3;
+    public int tier1QuestionsPerQuiz = 3;
+    [Tooltip("Hard difficulty is capped at 1 question per quiz")]
+    public int tier2QuestionsPerQuiz = 1;
+
+    [Header("Optional Panel Root (Used if not returning to another scene)")]
+    public GameObject quizPanelRoot;
 
     [Header("Question UI")]
     public TMP_Text categoryHeaderText;
@@ -54,7 +68,10 @@ public class QuizController : MonoBehaviour
     public TMP_Text feedbackResultText;
     public TMP_Text explanationText;
     public Button nextQuestionButton;
+    public TMP_Text nextQuestionButtonText; // Optional: changes to "Selesai" on the final question
     public TMP_Text scoreText;
+
+    public event Action<int, int> OnQuizSessionFinished;
 
     // Feedback colors
     private static readonly Color32 CORRECT_GREEN = new Color32(0x1F, 0xBA, 0x77, 0xFF); // #1FBA77
@@ -65,13 +82,21 @@ public class QuizController : MonoBehaviour
     private const float SELL_FEE_RATE = 0.003f;
     private const int SHARES_PER_LOT = 100;
 
+    // Persists across scene unloads so questions don't repeat during a simulation run
+    private static readonly HashSet<string> usedQuestionPromptsInRun = new HashSet<string>();
+
     // Internal state
     private QuizMode activeMode;
     private QuizDatabase.QuizCategory activeCategory;
     private bool inMixedPhase;
     private int answeredInCurrentStage;
+    private int currentSessionLimit;
     private int totalScore;
     private int totalAnswered;
+
+    private bool returnToSceneOnFinish;
+    private bool wasLoadedAdditively;
+    private string returnSceneName;
 
     private readonly Queue<QuizDatabase.QuizQuestion> questionQueue = new Queue<QuizDatabase.QuizQuestion>();
     private QuizDatabase.QuizQuestion activeQuestion;
@@ -102,9 +127,21 @@ public class QuizController : MonoBehaviour
         if (nextQuestionButton != null)
         {
             nextQuestionButton.onClick.RemoveAllListeners();
-            nextQuestionButton.onClick.AddListener(LoadNextQuestion);
+            nextQuestionButton.onClick.AddListener(OnNextButtonClicked);
         }
 
+        // Check if this scene was launched from EduDay's 4-day notification
+        if (QuizSessionRequest.Consume(out var requestedTier, out bool loadedAdditively, out string originScene))
+        {
+            returnToSceneOnFinish = true;
+            wasLoadedAdditively = loadedAdditively;
+            returnSceneName = originScene;
+            StartCategoryQuiz(requestedTier);
+            return;
+        }
+
+        // Fallback if testing the Quiz scene directly in Play mode
+        returnToSceneOnFinish = false;
         if (defaultMode == QuizMode.MixedAll)
             StartMixedQuiz();
         else if (defaultMode == QuizMode.SequentialProgression)
@@ -135,7 +172,7 @@ public class QuizController : MonoBehaviour
         }
     }
 
-    // --- PUBLIC ENTRY POINTS FOR UI BUTTONS ---
+    // --- PUBLIC ENTRY POINTS ---
 
     public void StartCandleQuiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.Candle);
     public void StartBuySellQuiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.BuySell);
@@ -147,6 +184,7 @@ public class QuizController : MonoBehaviour
         activeMode = QuizMode.SingleCategory;
         activeCategory = category;
         inMixedPhase = false;
+        currentSessionLimit = GetQuestionLimitForCategory(category);
         ResetStatsAndRefillQueue();
         LoadNextQuestion();
     }
@@ -156,6 +194,7 @@ public class QuizController : MonoBehaviour
         EnsureDatabaseLoaded();
         activeMode = QuizMode.MixedAll;
         inMixedPhase = true;
+        currentSessionLimit = 0;
         ResetStatsAndRefillQueue();
         LoadNextQuestion();
     }
@@ -166,8 +205,25 @@ public class QuizController : MonoBehaviour
         activeMode = QuizMode.SequentialProgression;
         activeCategory = QuizDatabase.QuizCategory.Candle;
         inMixedPhase = false;
+        currentSessionLimit = 0;
         ResetStatsAndRefillQueue();
         LoadNextQuestion();
+    }
+
+    public static void ResetRunHistory()
+    {
+        usedQuestionPromptsInRun.Clear();
+    }
+
+    private int GetQuestionLimitForCategory(QuizDatabase.QuizCategory category)
+    {
+        switch (category)
+        {
+            case QuizDatabase.QuizCategory.tier0: return Mathf.Max(0, tier0QuestionsPerQuiz);
+            case QuizDatabase.QuizCategory.tier1: return Mathf.Max(0, tier1QuestionsPerQuiz);
+            case QuizDatabase.QuizCategory.tier2: return 1; // Always 1 question for Hard difficulty
+            default: return 0;
+        }
     }
 
     private void ResetStatsAndRefillQueue()
@@ -184,26 +240,68 @@ public class QuizController : MonoBehaviour
         questionQueue.Clear();
         if (database == null || database.questions == null) return;
 
-        IEnumerable<QuizDatabase.QuizQuestion> pool = inMixedPhase
+        List<QuizDatabase.QuizQuestion> fullPool = (inMixedPhase
             ? database.questions
-            : database.questions.Where(q => q.category == activeCategory);
+            : database.questions.Where(q => q.category == activeCategory)).ToList();
 
-        List<QuizDatabase.QuizQuestion> list = pool.ToList();
+        if (fullPool.Count == 0) return;
 
-        // Fisher-Yates shuffle
-        for (int i = list.Count - 1; i > 0; i--)
+        List<QuizDatabase.QuizQuestion> unusedPool = fullPool
+            .Where(q => !usedQuestionPromptsInRun.Contains(q.questionPrompt))
+            .ToList();
+
+        if (unusedPool.Count == 0)
         {
-            int swapIndex = UnityEngine.Random.Range(0, i + 1);
-            (list[i], list[swapIndex]) = (list[swapIndex], list[i]);
+            foreach (var q in fullPool) usedQuestionPromptsInRun.Remove(q.questionPrompt);
+            unusedPool = new List<QuizDatabase.QuizQuestion>(fullPool);
         }
 
-        foreach (var q in list)
+        // Fisher-Yates shuffle
+        for (int i = unusedPool.Count - 1; i > 0; i--)
         {
-            questionQueue.Enqueue(q);
+            int swapIndex = UnityEngine.Random.Range(0, i + 1);
+            (unusedPool[i], unusedPool[swapIndex]) = (unusedPool[swapIndex], unusedPool[i]);
+        }
+
+        int countToEnqueue = currentSessionLimit > 0
+            ? Mathf.Min(currentSessionLimit, unusedPool.Count)
+            : unusedPool.Count;
+
+        for (int i = 0; i < countToEnqueue; i++)
+        {
+            questionQueue.Enqueue(unusedPool[i]);
         }
     }
 
     // --- QUESTION FLOW ---
+
+    private void OnNextButtonClicked()
+    {
+        if (currentSessionLimit > 0 && totalAnswered >= currentSessionLimit)
+        {
+            if (feedbackPanel != null) feedbackPanel.SetActive(false);
+            OnQuizSessionFinished?.Invoke(totalScore, totalAnswered);
+
+            if (returnToSceneOnFinish)
+            {
+                if (wasLoadedAdditively)
+                {
+                    SceneManager.UnloadSceneAsync(gameObject.scene);
+                }
+                else if (!string.IsNullOrEmpty(returnSceneName))
+                {
+                    SceneManager.LoadScene(returnSceneName, LoadSceneMode.Single);
+                }
+            }
+            else if (quizPanelRoot != null)
+            {
+                quizPanelRoot.SetActive(false);
+            }
+            return;
+        }
+
+        LoadNextQuestion();
+    }
 
     public void LoadNextQuestion()
     {
@@ -228,14 +326,24 @@ public class QuizController : MonoBehaviour
         }
 
         activeQuestion = questionQueue.Dequeue();
+        usedQuestionPromptsInRun.Add(activeQuestion.questionPrompt);
+
         string resolvedPrompt = ResolveQuestionData(activeQuestion);
 
         if (categoryHeaderText != null)
         {
-            string label = inMixedPhase
-                ? $"Mixed ({activeQuestion.category}) • Soal #{totalAnswered + 1}"
-                : $"{GetCategoryDisplayName(activeCategory)} • Soal #{answeredInCurrentStage + 1}";
-            categoryHeaderText.text = label;
+            if (inMixedPhase)
+            {
+                categoryHeaderText.text = $"Mixed ({GetCategoryDisplayName(activeQuestion.category)}) • Soal #{totalAnswered + 1}";
+            }
+            else if (currentSessionLimit > 0)
+            {
+                categoryHeaderText.text = $"{GetCategoryDisplayName(activeCategory)} • Soal {totalAnswered + 1}/{currentSessionLimit}";
+            }
+            else
+            {
+                categoryHeaderText.text = $"{GetCategoryDisplayName(activeCategory)} • Soal #{answeredInCurrentStage + 1}";
+            }
         }
 
         if (questionPromptText != null)
@@ -265,11 +373,19 @@ public class QuizController : MonoBehaviour
         answeredInCurrentStage = 0;
         switch (activeCategory)
         {
+<<<<<<< Updated upstream
             case QuizDatabase.QuizCategory.Candle:
                 activeCategory = QuizDatabase.QuizCategory.BuySell;
                 break;
             case QuizDatabase.QuizCategory.BuySell:
                 activeCategory = QuizDatabase.QuizCategory.IndexNews;
+=======
+            case QuizDatabase.QuizCategory.tier0:
+                activeCategory = QuizDatabase.QuizCategory.tier1;
+                break;
+            case QuizDatabase.QuizCategory.tier1:
+                activeCategory = QuizDatabase.QuizCategory.tier2;
+>>>>>>> Stashed changes
                 break;
             case QuizDatabase.QuizCategory.IndexNews:
                 inMixedPhase = true;
@@ -562,6 +678,12 @@ public class QuizController : MonoBehaviour
 
         if (isCorrect) totalScore++;
         UpdateScoreUI();
+
+        bool isLastQuestionInSession = currentSessionLimit > 0 && totalAnswered >= currentSessionLimit;
+        if (nextQuestionButtonText != null)
+        {
+            nextQuestionButtonText.text = isLastQuestionInSession ? "Selesai" : "Lanjut";
+        }
 
         if (feedbackStatusImage != null)
         {

@@ -18,7 +18,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Home (Kuis).unity
     guid: ce78097b4a9e28a43af6dd83365abb3d
   - enabled: 1
-    path: Assets/Scenes/Home (Candlestick).unity
+    path: Assets/Scenes/Lesson7.unity
     guid: 72195a61f62219148b595753f96a924f
   - enabled: 1
     path: Assets/Scenes/Pusat Berita.unity

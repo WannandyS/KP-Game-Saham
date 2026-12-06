@@ -1479,6 +1479,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6934892078170801852, guid: 4d17efe236e933742a6e82925a969828, type: 3}
   m_PrefabInstance: {fileID: 270523907}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &345739553 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6889566542569340152, guid: ca4568ae6cd86c943a804178993447a2, type: 3}
+  m_PrefabInstance: {fileID: 3186818695399137921}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &347055476
 GameObject:
   m_ObjectHideFlags: 0
@@ -4888,10 +4899,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25d99fa357d4eac4aaf91a746cc1113e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EduDay
-  spoofedDayText: {fileID: 0}
+  spoofedDayText: {fileID: 345739553}
   datasetDayText: {fileID: 0}
-  nextDayButton: {fileID: 0}
   quizIntervalDays: 4
+  tier1StartDay: 11
+  tier2StartDay: 19
+  nextDayButton: {fileID: 1545893582}
+  quizNotificationPrefab: {fileID: 0}
+  notificationParentCanvas: {fileID: 0}
+  quizSceneName: QuizScene
+  loadQuizSceneAdditively: 1
 --- !u!4 &1229565595
 Transform:
   m_ObjectHideFlags: 0

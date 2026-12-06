@@ -4799,9 +4799,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuizController
   database: {fileID: 11400000, guid: 835f6fc0140b9b145b78e511ccd926c5, type: 2}
+  autoStartOnEnable: 0
   defaultMode: 0
   startingCategory: 1
   questionsPerStage: 5
+  tier0QuestionsPerQuiz: 3
+  tier1QuestionsPerQuiz: 3
+  tier2QuestionsPerQuiz: 1
+  quizPanelRoot: {fileID: 536505604}
   categoryHeaderText: {fileID: 406271569}
   questionPromptText: {fileID: 1823732792}
   questionPromptImage: {fileID: 0}
@@ -4827,6 +4832,7 @@ MonoBehaviour:
   feedbackResultText: {fileID: 383523222}
   explanationText: {fileID: 383523222}
   nextQuestionButton: {fileID: 536505608}
+  nextQuestionButtonText: {fileID: 0}
   scoreText: {fileID: 0}
 --- !u!4 &1726241295
 Transform:

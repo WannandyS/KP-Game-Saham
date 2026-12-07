@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
@@ -15,7 +16,7 @@ public class SaveSystemManager : MonoBehaviour
         public string username;
         public string salt;
         public string passwordHash;
-        public bool hasCompletedTutorial = false; // Status tutorial akun
+        public bool hasCompletedTutorial = false;
         public List<string> saveSlotIds = new List<string>();
     }
 
@@ -72,9 +73,6 @@ public class SaveSystemManager : MonoBehaviour
     public string ActiveSaveId { get; private set; }
     public string ActiveSaveName { get; private set; }
 
-    /// <summary>
-    /// Mengecek apakah akun yang sedang login sudah menyelesaikan tutorial.
-    /// </summary>
     public bool IsTutorialCompleted
     {
         get
@@ -141,9 +139,6 @@ public class SaveSystemManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Panggil metode ini saat pemain menyelesaikan tahap akhir tutorial.
-    /// </summary>
     public void CompleteTutorial()
     {
         if (string.IsNullOrEmpty(CurrentLoggedInUser)) return;
@@ -154,7 +149,7 @@ public class SaveSystemManager : MonoBehaviour
             account.hasCompletedTutorial = true;
             SaveAccountsDatabase();
             OnTutorialCompleted?.Invoke();
-            Notify($"Tutorial selesai untuk '{CurrentLoggedInUser}'! Simulation dan New Save telah dibuka.");
+            Notify($"Tutorial selesai untuk '{CurrentLoggedInUser}'.");
         }
     }
 
@@ -294,18 +289,87 @@ public class SaveSystemManager : MonoBehaviour
         AccountRecord account = accountDb.accounts.Find(a => a.username == CurrentLoggedInUser);
         if (account == null) return results;
 
-        foreach (string slotId in account.saveSlotIds)
+        if (account.saveSlotIds == null)
         {
-            string path = GetSaveFilePath(CurrentLoggedInUser, slotId);
-            if (File.Exists(path))
+            account.saveSlotIds = new List<string>();
+        }
+
+        string userFolder = GetUserFolder(CurrentLoggedInUser);
+        if (!Directory.Exists(userFolder))
+        {
+            return results;
+        }
+
+        // Pindai semua file .json di folder user agar save lama maupun baru tetap terbaca
+        Dictionary<string, PlayerSaveGameData> diskSavesById = new Dictionary<string, PlayerSaveGameData>(StringComparer.Ordinal);
+        string[] jsonFiles = Directory.GetFiles(userFolder, "*.json");
+
+        foreach (string filePath in jsonFiles)
+        {
+            try
             {
-                string json = File.ReadAllText(path);
+                string json = File.ReadAllText(filePath);
                 var data = JsonUtility.FromJson<PlayerSaveGameData>(json);
-                if (data != null && data.ownerUsername == CurrentLoggedInUser)
+                if (data == null) continue;
+
+                if (string.IsNullOrWhiteSpace(data.saveId))
                 {
-                    results.Add(data);
+                    data.saveId = Path.GetFileNameWithoutExtension(filePath);
+                }
+
+                bool isOwner = string.IsNullOrWhiteSpace(data.ownerUsername) ||
+                               string.Equals(NormalizeUsername(data.ownerUsername), CurrentLoggedInUser, StringComparison.Ordinal);
+
+                if (isOwner && !diskSavesById.ContainsKey(data.saveId))
+                {
+                    data.ownerUsername = CurrentLoggedInUser;
+                    diskSavesById.Add(data.saveId, data);
                 }
             }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[SaveSystemManager] Gagal membaca save file '{filePath}': {ex.Message}");
+            }
+        }
+
+        bool dbNeedsSync = false;
+
+        // Hapus ID di accounts.json yang file fisiknya sudah tidak ada
+        for (int i = account.saveSlotIds.Count - 1; i >= 0; i--)
+        {
+            string slotId = account.saveSlotIds[i];
+            if (!diskSavesById.ContainsKey(slotId))
+            {
+                account.saveSlotIds.RemoveAt(i);
+                dbNeedsSync = true;
+            }
+        }
+
+        // 1. Masukkan berdasarkan urutan saveSlotIds yang sudah tercatat
+        foreach (string slotId in account.saveSlotIds)
+        {
+            if (diskSavesById.TryGetValue(slotId, out var saveData))
+            {
+                results.Add(saveData);
+            }
+        }
+
+        // 2. Masukkan file save di disk yang belum tercatat di saveSlotIds
+        var untrackedSaves = diskSavesById.Values
+            .Where(s => !account.saveSlotIds.Contains(s.saveId))
+            .OrderBy(s => s.savedAtUtc, StringComparer.Ordinal)
+            .ToList();
+
+        foreach (var extraSave in untrackedSaves)
+        {
+            account.saveSlotIds.Add(extraSave.saveId);
+            results.Add(extraSave);
+            dbNeedsSync = true;
+        }
+
+        if (dbNeedsSync)
+        {
+            SaveAccountsDatabase();
         }
 
         return results;
@@ -337,13 +401,10 @@ public class SaveSystemManager : MonoBehaviour
         AccountRecord account = accountDb.accounts.Find(a => a.username == CurrentLoggedInUser);
         if (account == null) return false;
 
-        // Cegah pembuatan save file baru jika akun sudah punya minimal 1 save namun tutorial belum selesai
+        // Sinkronkan save lama dari disk terlebih dahulu agar tidak tertimpa
+        GetCurrentUserSaves();
+
         bool isCreatingNewSlot = string.IsNullOrWhiteSpace(existingSaveId);
-        if (isCreatingNewSlot && account.saveSlotIds.Count > 0 && !account.hasCompletedTutorial)
-        {
-            Notify("Selesaikan tutorial terlebih dahulu sebelum membuat save baru.");
-            return false;
-        }
 
         string saveId = isCreatingNewSlot
             ? $"save_{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid().ToString("N").Substring(0, 6)}"
@@ -396,6 +457,11 @@ public class SaveSystemManager : MonoBehaviour
 
         Directory.CreateDirectory(GetUserFolder(CurrentLoggedInUser));
         File.WriteAllText(GetSaveFilePath(CurrentLoggedInUser, saveId), JsonUtility.ToJson(saveData, true));
+
+        if (account.saveSlotIds == null)
+        {
+            account.saveSlotIds = new List<string>();
+        }
 
         if (!account.saveSlotIds.Contains(saveId))
         {

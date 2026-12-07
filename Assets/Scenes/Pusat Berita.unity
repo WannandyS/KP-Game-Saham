@@ -2075,7 +2075,7 @@ MonoBehaviour:
   quizNotificationPrefab: {fileID: 3574509538422189709, guid: 19c1d8eb266188742a4b4b8975daee1b, type: 3}
   notificationParentCanvas: {fileID: 543276521}
   quizSceneName: Home (Kuis)
-  loadQuizSceneAdditively: 1
+  loadQuizSceneAdditively: 0
 --- !u!4 &1262158768
 Transform:
   m_ObjectHideFlags: 0

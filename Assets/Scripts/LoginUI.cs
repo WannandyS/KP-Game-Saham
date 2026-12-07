@@ -27,6 +27,9 @@ public class LoginSceneUI : MonoBehaviour
     [Tooltip("Nama scene Main Menu tujuan setelah membuat atau memuat save.")]
     public string tradingSceneName = "Main Menu";
 
+    [Tooltip("Centang jika ingin langsung pindah ke Main Menu setelah klik Buat Save Baru. Hapus centang jika ingin baris save barunya muncul dulu di daftar sebelum ditekan Load.")]
+    public bool loadSceneImmediatelyOnNewSave = true;
+
     private void Start()
     {
         if (loginButton != null)
@@ -99,7 +102,6 @@ public class LoginSceneUI : MonoBehaviour
                 loggedInUserText.text = $"Account: {SaveSystemManager.Instance.CurrentLoggedInUser}";
             }
 
-            // Selalu izinkan pembuatan save file baru maupun memuat save lama
             if (newGameButton != null)
             {
                 newGameButton.interactable = true;
@@ -110,7 +112,7 @@ public class LoginSceneUI : MonoBehaviour
                 newSaveNameInput.interactable = true;
                 if (newSaveNameInput.placeholder is TMP_Text placeholderText)
                 {
-                    placeholderText.text = "Nama Save Baru...";
+                    placeholderText.text = "Masukkan Nama Save Baru";
                 }
             }
 
@@ -179,13 +181,27 @@ public class LoginSceneUI : MonoBehaviour
             ? newSaveNameInput.text.Trim()
             : null;
 
-        // Buat slot save baru (ActiveSaveId otomatis disetel di dalam SaveGame)
-        SaveSystemManager.Instance.SaveGame(saveLabel, null);
+        bool isSaved = SaveSystemManager.Instance.SaveGame(saveLabel, null);
+        if (!isSaved)
+        {
+            Debug.LogWarning("[LoginSceneUI] Gagal membuat save baru.");
+            return;
+        }
 
-        LoadTradingScene();
+        if (newSaveNameInput != null)
+        {
+            newSaveNameInput.text = "";
+        }
+
+        RebuildSaveSlotsList();
+
+        if (loadSceneImmediatelyOnNewSave)
+        {
+            LoadTradingScene();
+        }
     }
 
-    private void RebuildSaveSlotsList()
+    public void RebuildSaveSlotsList()
     {
         if (saveSlotsContainer == null || saveSlotRowPrefab == null || SaveSystemManager.Instance == null)
             return;
@@ -236,6 +252,11 @@ public class LoginSceneUI : MonoBehaviour
                     }
                 });
             }
+        }
+
+        if (saveSlotsContainer is RectTransform rect)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
         }
     }
 

@@ -1972,8 +1972,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 158, y: 18.047}
-  m_SizeDelta: {x: 1070.5349, y: 138.7864}
+  m_AnchoredPosition: {x: 158, y: -6.3827}
+  m_SizeDelta: {x: 1070.5349, y: 187.6459}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1286774864
 MonoBehaviour:
@@ -2126,8 +2126,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -461.48, y: 402}
-  m_SizeDelta: {x: 570.9014, y: 47.7267}
+  m_AnchoredPosition: {x: -441.2654, y: 402}
+  m_SizeDelta: {x: 611.3306, y: 47.7267}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1305031292
 MonoBehaviour:
@@ -2149,7 +2149,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 3. CARA JUAL BELI DI PASAR SAHAM
+  m_text: 4. PERHITUNGAN JUAL BELI DI PASAR SAHAM
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2411,8 +2411,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -184.30707, y: 0}
-  m_SizeDelta: {x: 1044.7677, y: 213.1674}
+  m_AnchoredPosition: {x: -188, y: 0}
+  m_SizeDelta: {x: 1044.7677, y: 341.4236}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1531919091
 MonoBehaviour:

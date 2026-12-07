@@ -289,6 +289,20 @@ public class PortfolioManager : MonoBehaviour
         return 0f;
     }
 
+    public void AddCash(float amount)
+    {
+        if (amount <= 0f) return;
+
+        currentCash += amount;
+        OnPortfolioUpdated?.Invoke();
+
+        // Otomatis simpan perubahan modal ke slot save aktif
+        if (SaveSystemManager.Instance != null && !string.IsNullOrEmpty(SaveSystemManager.Instance.ActiveSaveId))
+        {
+            SaveSystemManager.Instance.SaveActiveGame();
+        }
+    }
+
     public Dictionary<string, Position> GetAllHoldings() => holdings;
     public List<TransactionRecord> GetTransactionHistory() => transactionHistory;
 

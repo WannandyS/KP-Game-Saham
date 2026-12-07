@@ -89,4 +89,14 @@ public class SceneManagement : MonoBehaviour
     {
         SceneManager.LoadScene("Main Menu");
     }
+
+    public void Lesson7() 
+    {
+        SceneManager.LoadScene("Lesson7");
+    }
+
+    public void Lesson8() 
+    {
+        SceneManager.LoadScene("Lesson8");
+    }
 }

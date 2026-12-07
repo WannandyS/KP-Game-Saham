@@ -17,6 +17,9 @@ TextureImporter:
   - first:
       213: 5253444275461044266
     second: Engulfing_4
+  - first:
+      213: 6882135037809051143
+    second: Engulfing_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -205,7 +208,7 @@ TextureImporter:
         serializedVersion: 2
         x: 183
         y: 63
-        width: 5
+        width: 6
         height: 162
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -217,6 +220,28 @@ TextureImporter:
       bones: []
       spriteID: a283a2e0cbbf7e840800000000000000
       internalID: 5253444275461044266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Engulfing_5
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 127
+        width: 5
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 706c0e09a51428f50800000000000000
+      internalID: 6882135037809051143
       vertices: []
       indices: 
       edges: []
@@ -240,6 +265,7 @@ TextureImporter:
       Engulfing_2: 3451436758929196760
       Engulfing_3: -8748428956374489946
       Engulfing_4: 5253444275461044266
+      Engulfing_5: 6882135037809051143
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

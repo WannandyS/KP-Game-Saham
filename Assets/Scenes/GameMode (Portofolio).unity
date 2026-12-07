@@ -5610,6 +5610,60 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 858536718}
   m_CullTransparentMesh: 1
+--- !u!1 &889980045
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 889980047}
+  - component: {fileID: 889980046}
+  m_Layer: 0
+  m_Name: EduDay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &889980046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 889980045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25d99fa357d4eac4aaf91a746cc1113e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EduDay
+  spoofedDayText: {fileID: 0}
+  datasetDayText: {fileID: 0}
+  quizIntervalDays: 4
+  tier1StartDay: 11
+  tier2StartDay: 19
+  nextDayButton: {fileID: 0}
+  quizNotificationPrefab: {fileID: 3574509538422189709, guid: 19c1d8eb266188742a4b4b8975daee1b, type: 3}
+  notificationParentCanvas: {fileID: 0}
+  quizSceneName: Home (Kuis)
+  loadQuizSceneAdditively: 1
+--- !u!4 &889980047
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 889980045}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1078.791, y: 614.8057, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &895905459
 GameObject:
   m_ObjectHideFlags: 0
@@ -10391,6 +10445,7 @@ MonoBehaviour:
   startDatasetDay: 1
   totalDatasetDays: 236
   randomizeStartDayOnNewRun: 1
+  leaderboardSceneName: Leaderboard
   clickCooldown: 0.25
 --- !u!4 &1833412572
 Transform:
@@ -11534,3 +11589,4 @@ SceneRoots:
   - {fileID: 1389654470}
   - {fileID: 1192010969}
   - {fileID: 2012247428}
+  - {fileID: 889980047}

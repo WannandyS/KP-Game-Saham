@@ -30,6 +30,9 @@ public class MarketOverviewController : MonoBehaviour
     [Tooltip("Assign CSV text files for all stocks. Name files as 'SYMBOL.csv' (e.g., ADMR.csv)")]
     public TextAsset[] csvFiles;
 
+    [Tooltip("Assign lq45_market_caps_2025.csv (Date + ticker columns)")]
+    public TextAsset marketCapCsvAsset;
+
     [Header("Day Selection")]
     public int currentDayIndex = 1;
     public TMP_Text dayHeaderLabel;
@@ -54,6 +57,11 @@ public class MarketOverviewController : MonoBehaviour
 
     private List<StockRowData> currentMarketData = new List<StockRowData>();
 
+    // Key: 1-based dataset row index -> (UPPERCASE TICKER -> Market Cap in Rp)
+    private readonly Dictionary<int, Dictionary<string, float>> marketCapByRowAndTicker =
+        new Dictionary<int, Dictionary<string, float>>();
+    private int parsedMarketCapRowCount = 0;
+
     private void Awake()
     {
         if (columnHeaders != null)
@@ -66,6 +74,8 @@ public class MarketOverviewController : MonoBehaviour
                 }
             }
         }
+
+        LoadMarketCapMatrix();
     }
 
     private void OnEnable()
@@ -118,6 +128,11 @@ public class MarketOverviewController : MonoBehaviour
     {
         SubscribeToManagers();
 
+        if (marketCapByRowAndTicker.Count == 0 && marketCapCsvAsset != null)
+        {
+            LoadMarketCapMatrix();
+        }
+
         DaySimulationManager simMgr = DaySimulationManager.Instance != null
             ? DaySimulationManager.Instance
             : FindAnyObjectByType<DaySimulationManager>();
@@ -130,6 +145,72 @@ public class MarketOverviewController : MonoBehaviour
         {
             UpdateMarketOverview(currentDayIndex, currentDayIndex);
         }
+    }
+
+    private void LoadMarketCapMatrix()
+    {
+        marketCapByRowAndTicker.Clear();
+        parsedMarketCapRowCount = 0;
+
+        if (marketCapCsvAsset == null || string.IsNullOrWhiteSpace(marketCapCsvAsset.text))
+            return;
+
+        string[] lines = marketCapCsvAsset.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        if (lines.Length <= 1) return;
+
+        string[] headers = lines[0].Split(',');
+        string[] tickerByCol = new string[headers.Length];
+        for (int c = 1; c < headers.Length; c++)
+        {
+            tickerByCol[c] = headers[c].Trim().Trim('"').ToUpperInvariant();
+        }
+
+        int dayRow = 1;
+        for (int r = 1; r < lines.Length; r++)
+        {
+            string line = lines[r].Trim();
+            if (string.IsNullOrWhiteSpace(line)) continue;
+
+            string[] cols = line.Split(',');
+            var rowMap = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+
+            for (int c = 1; c < cols.Length && c < tickerByCol.Length; c++)
+            {
+                string ticker = tickerByCol[c];
+                if (string.IsNullOrEmpty(ticker)) continue;
+
+                string rawVal = cols[c].Trim().Trim('"');
+                if (!string.IsNullOrEmpty(rawVal) &&
+                    float.TryParse(rawVal, NumberStyles.Any, CultureInfo.InvariantCulture, out float parsedCap))
+                {
+                    rowMap[ticker] = parsedCap;
+                }
+            }
+
+            marketCapByRowAndTicker[dayRow] = rowMap;
+            dayRow++;
+        }
+
+        parsedMarketCapRowCount = marketCapByRowAndTicker.Count;
+    }
+
+    private bool TryGetMarketCapFromCsv(string symbol, int datasetDay, out float marketCap)
+    {
+        marketCap = 0f;
+        if (parsedMarketCapRowCount == 0 || string.IsNullOrWhiteSpace(symbol))
+            return false;
+
+        string cleanSymbol = symbol.Trim().ToUpperInvariant();
+        int clampedRow = Mathf.Clamp(datasetDay, 1, parsedMarketCapRowCount);
+
+        if (marketCapByRowAndTicker.TryGetValue(clampedRow, out var rowMap) &&
+            rowMap.TryGetValue(cleanSymbol, out float exactCap))
+        {
+            marketCap = exactCap;
+            return true;
+        }
+
+        return false;
     }
 
     private void HandleIndexUpdated()
@@ -177,7 +258,6 @@ public class MarketOverviewController : MonoBehaviour
 
                 string stockSymbol = csvAsset.name;
 
-                // Exclude stocks that are not part of LQ45 on this dataset day
                 if (indexMgr != null &&
                     !indexMgr.IsStockInLQ45OnDatasetDay(stockSymbol, resolvedDatasetDay))
                 {
@@ -314,8 +394,13 @@ public class MarketOverviewController : MonoBehaviour
 
         float calculatedValue = currentClose * currentVolume;
 
-        float calculatedMarketCap = 0f;
-        if (currentCols.Length >= 8 && float.TryParse(currentCols[7], NumberStyles.Any, CultureInfo.InvariantCulture, out float parsedMarketCap))
+        float calculatedMarketCap;
+        if (TryGetMarketCapFromCsv(symbol, rowIndex, out float matrixMarketCap))
+        {
+            calculatedMarketCap = matrixMarketCap;
+        }
+        else if (currentCols.Length >= 8 &&
+                 float.TryParse(currentCols[7], NumberStyles.Any, CultureInfo.InvariantCulture, out float parsedMarketCap))
         {
             calculatedMarketCap = parsedMarketCap;
         }

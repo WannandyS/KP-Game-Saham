@@ -2072,9 +2072,9 @@ MonoBehaviour:
   tier1StartDay: 11
   tier2StartDay: 19
   nextDayButton: {fileID: 968961642}
-  quizNotificationPrefab: {fileID: 0}
-  notificationParentCanvas: {fileID: 0}
-  quizSceneName: QuizScene
+  quizNotificationPrefab: {fileID: 3574509538422189709, guid: 19c1d8eb266188742a4b4b8975daee1b, type: 3}
+  notificationParentCanvas: {fileID: 543276521}
+  quizSceneName: Home (Kuis)
   loadQuizSceneAdditively: 1
 --- !u!4 &1262158768
 Transform:

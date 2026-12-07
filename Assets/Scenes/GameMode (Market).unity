@@ -1823,6 +1823,60 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &536438395
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 536438397}
+  - component: {fileID: 536438396}
+  m_Layer: 0
+  m_Name: EduDay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &536438396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 536438395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25d99fa357d4eac4aaf91a746cc1113e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EduDay
+  spoofedDayText: {fileID: 0}
+  datasetDayText: {fileID: 0}
+  quizIntervalDays: 4
+  tier1StartDay: 11
+  tier2StartDay: 19
+  nextDayButton: {fileID: 0}
+  quizNotificationPrefab: {fileID: 3574509538422189709, guid: 19c1d8eb266188742a4b4b8975daee1b, type: 3}
+  notificationParentCanvas: {fileID: 543276521}
+  quizSceneName: Home (Kuis)
+  loadQuizSceneAdditively: 1
+--- !u!4 &536438397
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 536438395}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1078.791, y: 614.8057, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &541938931
 GameObject:
   m_ObjectHideFlags: 0
@@ -6717,6 +6771,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 8273348dc958b7f4688cff97586d8dc1, type: 3}
   - {fileID: 4900000, guid: 6fa45a46254d5b1468fd340f25fb176f, type: 3}
   - {fileID: 4900000, guid: b9154412dbf47a4408f0bb393e6fcd8c, type: 3}
+  marketCapCsvAsset: {fileID: 4900000, guid: 8b61381313c04724bbad52b613d8b9ed, type: 3}
   currentDayIndex: 1
   dayHeaderLabel: {fileID: 0}
   stockRowPrefab: {fileID: 6958180326924395134, guid: a98be0ffb337b5f47bc628076bab0ded, type: 3}
@@ -6742,7 +6797,7 @@ MonoBehaviour:
   - columnType: 5
     headerText: {fileID: 541938932}
     originalText: 
-  defaultTotalShares: 5e+9
+  defaultTotalShares: 0
   detailSceneName: StockDetailScene
 --- !u!4 &2019814500
 Transform:
@@ -7316,3 +7371,4 @@ SceneRoots:
   - {fileID: 124772751}
   - {fileID: 1573561017}
   - {fileID: 430462075}
+  - {fileID: 536438397}

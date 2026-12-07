@@ -467,6 +467,9 @@ MonoBehaviour:
 =======
   m_characterSpacing: -2
   m_characterHorizontalScale: 1
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -608,6 +611,9 @@ MonoBehaviour:
 =======
   m_characterSpacing: -2
   m_characterHorizontalScale: 1
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -3084,10 +3090,17 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 127576733}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+<<<<<<< Updated upstream
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -98.839966, y: -139.29999}
   m_SizeDelta: {x: 29.7442, y: 29.744}
+=======
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -217.5, y: 22.689941}
+  m_SizeDelta: {x: 31.860199, y: 30}
+>>>>>>> Stashed changes
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1337975096
 MonoBehaviour:
@@ -3466,10 +3479,17 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 127576733}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+<<<<<<< Updated upstream
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -98.839966, y: 342.60022}
   m_SizeDelta: {x: 29.7442, y: 29.744}
+=======
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -38.350098, y: 22.689941}
+  m_SizeDelta: {x: 31.860199, y: 30}
+>>>>>>> Stashed changes
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1638600123
 MonoBehaviour:

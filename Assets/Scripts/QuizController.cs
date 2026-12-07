@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using TMPro;
 
@@ -27,6 +28,10 @@ public class QuizController : MonoBehaviour
         public Button button;
         public TMP_Text labelText;
         public Image optionImage;
+
+        [HideInInspector] public Color originalButtonColor = Color.white;
+        [HideInInspector] public ColorBlock originalColorBlock;
+        [HideInInspector] public bool hasCachedDefaults;
     }
 
     [Header("Database & Mode")]
@@ -41,6 +46,13 @@ public class QuizController : MonoBehaviour
     public int tier1QuestionsPerQuiz = 3;
     [Tooltip("Hard difficulty is capped at 1 question per quiz")]
     public int tier2QuestionsPerQuiz = 1;
+
+    [Header("Cash Rewards Per Correct Answer")]
+    public float tier0CashReward = 5000000f;
+    public float tier1CashReward = 10000000f;
+    [Range(0f, 1f)]
+    [Tooltip("0.10 = 10% of the player's total Net Worth")]
+    public float tier2NetWorthRewardPercent = 0.10f;
 
     [Header("Optional Panel Root (Used if not returning to another scene)")]
     public GameObject quizPanelRoot;
@@ -76,6 +88,7 @@ public class QuizController : MonoBehaviour
     // Feedback colors
     private static readonly Color32 CORRECT_GREEN = new Color32(0x1F, 0xBA, 0x77, 0xFF); // #1FBA77
     private static readonly Color32 WRONG_RED = new Color32(0xE6, 0x39, 0x46, 0xFF);     // #E63946
+    private static readonly CultureInfo ID_CULTURE = new CultureInfo("id-ID");
 
     // Static fee constants (0.2% buy, 0.3% sell)
     private const float BUY_FEE_RATE = 0.002f;
@@ -111,6 +124,14 @@ public class QuizController : MonoBehaviour
         if (feedbackStatusImage != null)
         {
             originalFeedbackColor = feedbackStatusImage.color;
+        }
+
+        if (choiceSlots != null)
+        {
+            foreach (var slot in choiceSlots)
+            {
+                CacheButtonDefaults(slot);
+            }
         }
 
         EnsureDatabaseLoaded();
@@ -534,10 +555,65 @@ public class QuizController : MonoBehaviour
         return q.questionPrompt;
     }
 
-    // --- MULTIPLE CHOICE SHUFFLING & PER-OPTION EXPLANATIONS ---
+    // --- MULTIPLE CHOICE SHUFFLING, COLOR FEEDBACK & EXPLANATIONS ---
+
+    private void CacheButtonDefaults(MultipleChoiceSlot slot)
+    {
+        if (slot == null || slot.button == null || slot.hasCachedDefaults) return;
+
+        Graphic target = slot.button.targetGraphic != null ? slot.button.targetGraphic : slot.button.image;
+        if (target != null)
+        {
+            slot.originalButtonColor = target.color;
+        }
+
+        slot.originalColorBlock = slot.button.colors;
+        slot.hasCachedDefaults = true;
+    }
+
+    private void ResetButtonVisuals(MultipleChoiceSlot slot)
+    {
+        if (slot == null || slot.button == null) return;
+        CacheButtonDefaults(slot);
+
+        slot.button.colors = slot.originalColorBlock;
+        Graphic target = slot.button.targetGraphic != null ? slot.button.targetGraphic : slot.button.image;
+        if (target != null)
+        {
+            target.color = slot.originalButtonColor;
+        }
+    }
+
+    private void HighlightChosenButton(MultipleChoiceSlot slot, bool isCorrect)
+    {
+        if (slot == null || slot.button == null) return;
+        CacheButtonDefaults(slot);
+
+        Color chosenColor = isCorrect ? CORRECT_GREEN : WRONG_RED;
+        chosenColor.a = slot.originalButtonColor.a;
+
+        Graphic target = slot.button.targetGraphic != null ? slot.button.targetGraphic : slot.button.image;
+        if (target != null)
+        {
+            target.color = chosenColor;
+        }
+
+        ColorBlock cb = slot.originalColorBlock;
+        cb.normalColor = Color.white;
+        cb.highlightedColor = Color.white;
+        cb.pressedColor = Color.white;
+        cb.selectedColor = Color.white;
+        cb.disabledColor = Color.white;
+        slot.button.colors = cb;
+    }
 
     private void SetupMultipleChoiceUI(QuizDatabase.QuizQuestion q)
     {
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+
         activeShuffledOptions = new List<QuizDatabase.QuizOption>(q.options);
 
         for (int i = activeShuffledOptions.Count - 1; i > 0; i--)
@@ -552,6 +628,8 @@ public class QuizController : MonoBehaviour
         {
             MultipleChoiceSlot slot = choiceSlots[i];
             if (slot.button == null) continue;
+
+            ResetButtonVisuals(slot);
 
             if (i < activeShuffledOptions.Count)
             {
@@ -590,13 +668,15 @@ public class QuizController : MonoBehaviour
     {
         if (questionAnswered || slotIndex < 0 || slotIndex >= activeShuffledOptions.Count) return;
 
+        QuizDatabase.QuizOption chosen = activeShuffledOptions[slotIndex];
+        QuizDatabase.QuizOption correctOpt = activeShuffledOptions.FirstOrDefault(o => o.isCorrect);
+
+        HighlightChosenButton(choiceSlots[slotIndex], chosen.isCorrect);
+
         foreach (var slot in choiceSlots)
         {
             if (slot.button != null) slot.button.interactable = false;
         }
-
-        QuizDatabase.QuizOption chosen = activeShuffledOptions[slotIndex];
-        QuizDatabase.QuizOption correctOpt = activeShuffledOptions.FirstOrDefault(o => o.isCorrect);
 
         string detailedFeedback;
         if (chosen.isCorrect)
@@ -668,6 +748,44 @@ public class QuizController : MonoBehaviour
         return float.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out result);
     }
 
+    // --- CASH REWARD CALCULATION & PAYOUT ---
+
+    private float AwardQuizReward(QuizDatabase.QuizCategory tier)
+    {
+        if (PortfolioManager.Instance == null)
+        {
+            Debug.LogWarning("[QuizController] PortfolioManager.Instance not found; cash reward skipped.");
+            return 0f;
+        }
+
+        float rewardAmount = 0f;
+        switch (tier)
+        {
+            case QuizDatabase.QuizCategory.tier0:
+                rewardAmount = tier0CashReward;
+                Debug.Log("Gained 5M");
+                break;
+
+            case QuizDatabase.QuizCategory.tier1:
+                rewardAmount = tier1CashReward;
+                Debug.Log("Gained 10M");
+                break;
+
+            case QuizDatabase.QuizCategory.tier2:
+                float currentNetWorth = PortfolioManager.Instance.GetTotalNetWorth();
+                rewardAmount = Mathf.Round(currentNetWorth * tier2NetWorthRewardPercent);
+                Debug.Log("Gained " + rewardAmount);
+                break;
+        }
+
+        if (rewardAmount > 0f)
+        {
+            PortfolioManager.Instance.AddCash(rewardAmount);
+        }
+
+        return rewardAmount;
+    }
+
     // --- SHARED COMPLETION & SCORING ---
 
     private void FinalizeAnswer(bool isCorrect, string detailedExplanation, string correctLabel)
@@ -676,7 +794,14 @@ public class QuizController : MonoBehaviour
         totalAnswered++;
         answeredInCurrentStage++;
 
-        if (isCorrect) totalScore++;
+        float earnedCash = 0f;
+        if (isCorrect)
+        {
+            totalScore++;
+            QuizDatabase.QuizCategory rewardTier = activeQuestion != null ? activeQuestion.category : activeCategory;
+            earnedCash = AwardQuizReward(rewardTier);
+        }
+
         UpdateScoreUI();
 
         bool isLastQuestionInSession = currentSessionLimit > 0 && totalAnswered >= currentSessionLimit;
@@ -696,9 +821,17 @@ public class QuizController : MonoBehaviour
 
         if (feedbackResultText != null)
         {
-            feedbackResultText.text = isCorrect
-                ? "<color=#1FBA77>Benar!</color>"
-                : $"<color=#E63946>Kurang Tepat!</color> Jawaban: <b>{correctLabel}</b>";
+            if (isCorrect)
+            {
+                string rewardTag = earnedCash > 0f
+                    ? $" (+Rp{earnedCash.ToString("N0", ID_CULTURE)})"
+                    : "";
+                feedbackResultText.text = $"<color=#1FBA77>Benar!{rewardTag}</color>";
+            }
+            else
+            {
+                feedbackResultText.text = $"<color=#E63946>Kurang Tepat!</color> Jawaban: <b>{correctLabel}</b>";
+            }
         }
 
         if (explanationText != null)

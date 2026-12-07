@@ -7026,6 +7026,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1458677726}
   m_CullTransparentMesh: 1
+--- !u!114 &1504085036 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2723369332676657705, guid: 28867395851fc574b80b3d213771db45, type: 3}
+  m_PrefabInstance: {fileID: 348416165}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1571647116
 GameObject:
   m_ObjectHideFlags: 0
@@ -8921,9 +8932,9 @@ MonoBehaviour:
   quizIntervalDays: 4
   tier1StartDay: 11
   tier2StartDay: 19
-  nextDayButton: {fileID: 0}
+  nextDayButton: {fileID: 1504085036}
   quizNotificationPrefab: {fileID: 3574509538422189709, guid: 19c1d8eb266188742a4b4b8975daee1b, type: 3}
-  notificationParentCanvas: {fileID: 0}
+  notificationParentCanvas: {fileID: 543276521}
   quizSceneName: Home (Kuis)
   loadQuizSceneAdditively: 1
 --- !u!4 &1906919251

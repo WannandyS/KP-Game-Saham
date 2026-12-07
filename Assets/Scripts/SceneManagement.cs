@@ -90,13 +90,43 @@ public class SceneManagement : MonoBehaviour
         SceneManager.LoadScene("Main Menu");
     }
 
+    public void Lesson1() 
+    {
+        SceneManager.LoadScene("Lesson 1");
+    }
+
+    public void Lesson2() 
+    {
+        SceneManager.LoadScene("Lesson 2");
+    }
+
+    public void Lesson3() 
+    {
+        SceneManager.LoadScene("Lesson 3");
+    }
+
+    public void Lesson4() 
+    {
+        SceneManager.LoadScene("Lesson 4");
+    }
+
+    public void Lesson5() 
+    {
+        SceneManager.LoadScene("Lesson 5");
+    }
+
+    public void Lesson6() 
+    {
+        SceneManager.LoadScene("Lesson 6");
+    }
+
     public void Lesson7() 
     {
-        SceneManager.LoadScene("Lesson7");
+        SceneManager.LoadScene("Lesson 7");
     }
 
     public void Lesson8() 
     {
-        SceneManager.LoadScene("Lesson8");
+        SceneManager.LoadScene("Lesson 8");
     }
 }

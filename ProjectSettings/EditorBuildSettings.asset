@@ -18,13 +18,28 @@ EditorBuildSettings:
     path: Assets/Scenes/Home (Kuis).unity
     guid: ce78097b4a9e28a43af6dd83365abb3d
   - enabled: 1
-    path: Assets/Scenes/Lesson1.unity
-    guid: 72195a61f62219148b595753f96a924f
+    path: Assets/Scenes/Lesson 1.unity
+    guid: 7ad89bfd4d980064498ff9aa4ef690f8
   - enabled: 1
-    path: Assets/Scenes/Lesson7.unity
-    guid: d1d87e46b950ac347b163ab1c09e63a0
+    path: Assets/Scenes/Lesson 2.unity
+    guid: 10e8c81bb12f2c448b9b44fe34ccdb11
   - enabled: 1
-    path: Assets/Scenes/Lesson8.unity
+    path: Assets/Scenes/Lesson 3.unity
+    guid: ba02b3b3064e12f4f805b0bb2ba3d6dc
+  - enabled: 1
+    path: Assets/Scenes/Lesson 4.unity
+    guid: 72b7f34b3e727964a974f5c9adc34529
+  - enabled: 1
+    path: Assets/Scenes/Lesson 5.unity
+    guid: f764b680054e89a47b4d1bc57171a935
+  - enabled: 1
+    path: Assets/Scenes/Lesson 6.unity
+    guid: 2789c01c0baa2734d988f40d17362a7d
+  - enabled: 1
+    path: Assets/Scenes/Lesson 7.unity
+    guid: 44628c643d7d75c45be99b83da130968
+  - enabled: 1
+    path: Assets/Scenes/Lesson 8.unity
     guid: 6d13d6e8e70490940bb758058cea81ab
   - enabled: 1
     path: Assets/Scenes/Pusat Berita.unity

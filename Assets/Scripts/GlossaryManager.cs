@@ -21,7 +21,7 @@ public class GlossaryManager : MonoBehaviour
 
     [Header("Database & Styling")]
     public GlossaryDatabase database;
-    public string linkColorHex = "#ededed";
+    public string linkColorHex = "#8774dd";
     public bool underlineLinks = true;
 
     public event Action<GlossaryDatabase.GlossaryEntry> OnTermDiscovered;

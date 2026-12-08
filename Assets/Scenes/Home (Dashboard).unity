@@ -928,6 +928,7 @@ GameObject:
   m_Component:
   - component: {fileID: 174793647}
   - component: {fileID: 174793649}
+  - component: {fileID: 174793650}
   - component: {fileID: 174793648}
   m_Layer: 5
   m_Name: Panel (5)
@@ -947,7 +948,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1002942380}
   m_Father: {fileID: 1854613821}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -993,6 +995,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 174793646}
   m_CullTransparentMesh: 1
+--- !u!114 &174793650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174793646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83b3822ccd4519246916e4012b787b5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CandlestickChart
+  currentCsvFile: {fileID: 4900000, guid: ae559aed4e5e9b141b8848f3942bd404, type: 3}
+  chartArea: {fileID: 1002942380}
+  maxCandles: 30
+  candleWidthPercent: 0.8
+  wickWidth: 2
+  minimumBodyHeight: 2
+  priceLabelWidth: 70
+  chartRightPadding: 5
+  footerHeight: 30
+  dayFontSize: 12
+  tradeController: {fileID: 0}
+  bullishColor: {r: 0, g: 1, b: 0, a: 1}
+  bearishColor: {r: 1, g: 0, b: 0, a: 1}
+  dojiColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  gridColor: {r: 1, g: 1, b: 1, a: 0.15}
+  gridLineCount: 5
+  gridLineWidth: 1
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  priceFontSize: 14
+  priceFont: {fileID: 0}
 --- !u!1 &177361959
 GameObject:
   m_ObjectHideFlags: 0
@@ -4389,6 +4423,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1001741198}
+  m_CullTransparentMesh: 1
+--- !u!1 &1002942379
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1002942380}
+  - component: {fileID: 1002942382}
+  - component: {fileID: 1002942381}
+  m_Layer: 5
+  m_Name: Panel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1002942380
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002942379}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 174793647}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0.21179199, y: -5.571396}
+  m_SizeDelta: {x: -4.7214, y: -16.5645}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1002942381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002942379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1002942382
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002942379}
   m_CullTransparentMesh: 1
 --- !u!1 &1049252217
 GameObject:

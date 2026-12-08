@@ -1345,6 +1345,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1313889117}
     m_Modifications:
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3118290477930256834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 693
@@ -1464,6 +1480,22 @@ PrefabInstance:
     - target: {fileID: 8162154016694139183, guid: 4d17efe236e933742a6e82925a969828, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2224,6 +2256,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1313889117}
     m_Modifications:
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3118290477930256834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 693
@@ -2343,6 +2391,22 @@ PrefabInstance:
     - target: {fileID: 8162154016694139183, guid: 4d17efe236e933742a6e82925a969828, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8459,6 +8523,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1313889117}
     m_Modifications:
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 1369054654588334954, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3118290477930256834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 693
@@ -8578,6 +8658,22 @@ PrefabInstance:
     - target: {fileID: 8162154016694139183, guid: 4d17efe236e933742a6e82925a969828, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 9003423269999944834, guid: 4d17efe236e933742a6e82925a969828, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

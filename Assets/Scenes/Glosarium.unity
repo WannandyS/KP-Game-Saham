@@ -232,6 +232,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410384239}
   m_CullTransparentMesh: 1
+--- !u!114 &469994160 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6889566542569340152, guid: ca4568ae6cd86c943a804178993447a2, type: 3}
+  m_PrefabInstance: {fileID: 1348308974}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &475470667
 GameObject:
   m_ObjectHideFlags: 0
@@ -806,7 +817,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 380.89493}
+  m_AnchoredPosition: {x: 0, y: 380.89496}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &729254914
@@ -878,7 +889,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25d99fa357d4eac4aaf91a746cc1113e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EduDay
-  spoofedDayText: {fileID: 0}
+  spoofedDayText: {fileID: 469994160}
   datasetDayText: {fileID: 0}
   quizIntervalDays: 4
   tier1StartDay: 11
@@ -933,7 +944,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlossaryManager
   database: {fileID: 11400000, guid: a6edfca5e586f444da371eabe429617e, type: 2}
-  linkColorHex: '#faf4c4'
+  linkColorHex: '#9d8fda'
   underlineLinks: 1
 --- !u!4 &1056833748
 Transform:
@@ -1590,7 +1601,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 1521133643}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.50000006
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:

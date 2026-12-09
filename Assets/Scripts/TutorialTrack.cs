@@ -17,6 +17,10 @@ public class TutorialTrack : MonoBehaviour
         public Button requiredButtonToAdvance;
     }
 
+    [Header("Tombol Replay Tutorial (Tanda Tanya)")]
+    [Tooltip("Tarik TutorButton (tombol tanda tanya) ke sini agar pemain bisa memutar ulang tutorial dari awal kapan saja.")]
+    public Button replayTutorialButton;
+
     [Header("Daftar Langkah Tutorial (Berurutan)")]
     public List<TutorialStep> tutorialSteps = new List<TutorialStep>();
 
@@ -28,12 +32,21 @@ public class TutorialTrack : MonoBehaviour
     public Color backdropColor = new Color(0f, 0f, 0f, 0.65f);
 
     [Header("Penyimpanan Status Per Akun & Scene")]
-    [Tooltip("Jika true, status selesai tersimpan permanen untuk akun ini di scene ini (tidak muncul lagi saat buat save baru).")]
+    [Tooltip("Jika true, tutorial otomatis hanya muncul sekali saat pertama kali masuk scene (tidak muncul lagi saat buat save baru, kecuali tombol tanda tanya ditekan).")]
     public bool saveCompletionPerAccountAndScene = true;
 
     private int currentStepIndex = -1;
     private bool isTutorialRunning = false;
     private Button currentlyHookedButton;
+
+    private void Awake()
+    {
+        if (replayTutorialButton != null)
+        {
+            replayTutorialButton.onClick.RemoveListener(ReplayTutorial);
+            replayTutorialButton.onClick.AddListener(ReplayTutorial);
+        }
+    }
 
     private void Start()
     {
@@ -54,6 +67,21 @@ public class TutorialTrack : MonoBehaviour
     private void OnDestroy()
     {
         UnhookCurrentButton();
+
+        if (replayTutorialButton != null)
+        {
+            replayTutorialButton.onClick.RemoveListener(ReplayTutorial);
+        }
+    }
+
+    /// <summary>
+    /// Memutar ulang seluruh rangkaian tutorial dari langkah pertama sampai terakhir.
+    /// </summary>
+    public void ReplayTutorial()
+    {
+        UnhookCurrentButton();
+        HideAllPopups();
+        StartTutorial();
     }
 
     public void StartTutorial()
@@ -117,8 +145,6 @@ public class TutorialTrack : MonoBehaviour
             Image bgImage = darkBackdropOverlay.GetComponent<Image>();
             if (bgImage != null)
             {
-                // Jika langkah ini meminta pemain menekan tombol tertentu (misal RecapBtn),
-                // matikan raycastTarget backdrop agar tombol tersebut bisa diklik pemain.
                 bgImage.raycastTarget = !waitForSpecificButton;
             }
         }
@@ -218,7 +244,6 @@ public class TutorialTrack : MonoBehaviour
         if (!isTutorialRunning || currentStepIndex < 0 || currentStepIndex >= tutorialSteps.Count)
             return false;
 
-        // Jangan lanjut lewat klik sembarang jika langkah aktif mewajibkan klik tombol tertentu
         return tutorialSteps[currentStepIndex].requiredButtonToAdvance == null;
     }
 

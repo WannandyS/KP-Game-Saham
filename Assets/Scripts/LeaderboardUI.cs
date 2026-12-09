@@ -25,20 +25,12 @@ public class LeaderboardUI : MonoBehaviour
     [Tooltip("6 teks skor (Total Aset Akhir) berurutan dari peringkat 1 sampai 6")]
     public TMP_Text[] rankScoreTexts = new TMP_Text[6];
 
-    [Header("Navigation Buttons")]
-    public Button playAgainButton;
+    [Header("Navigation")]
     public Button mainMenuButton;
-    public string loginSceneName = "Login";
     public string mainMenuSceneName = "Main Menu";
 
     private void Start()
     {
-        if (playAgainButton != null)
-        {
-            playAgainButton.onClick.RemoveAllListeners();
-            playAgainButton.onClick.AddListener(OnClickPlayAgain);
-        }
-
         if (mainMenuButton != null)
         {
             mainMenuButton.onClick.RemoveAllListeners();
@@ -147,12 +139,6 @@ public class LeaderboardUI : MonoBehaviour
                 if (rankScoreTexts[i] != null) rankScoreTexts[i].text = "-";
             }
         }
-    }
-
-    public void OnClickPlayAgain()
-    {
-        // Kembali ke Login / Save Selection untuk memulai sesi simulasi 50 hari baru
-        SceneManager.LoadScene(loginSceneName);
     }
 
     public void OnClickMainMenu()

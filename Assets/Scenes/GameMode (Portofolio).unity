@@ -153,8 +153,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -248.66791, y: 263.8142}
-  m_SizeDelta: {x: 286.0464, y: 49.5264}
+  m_AnchoredPosition: {x: -232.22192, y: 263.8142}
+  m_SizeDelta: {x: 318.9384, y: 49.5264}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4414318
 MonoBehaviour:
@@ -7670,8 +7670,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -816, y: 263.8142}
-  m_SizeDelta: {x: 229.0194, y: 49.5264}
+  m_AnchoredPosition: {x: -799.5541, y: 263.8142}
+  m_SizeDelta: {x: 261.9113, y: 49.5264}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1098233911
 MonoBehaviour:
@@ -7740,16 +7740,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39b54a2c2e8a7fd4da1612e9ad6b79de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialTrack
-  tutorialPopups:
-  - {fileID: 1716043842}
-  - {fileID: 1871559858}
-  - {fileID: 233549955}
-  - {fileID: 527326128}
-  - {fileID: 1323108091}
+  tutorialSteps:
+  - popupObject: {fileID: 1716043842}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 1871559858}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 233549955}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 527326128}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 1323108091}
+    requiredButtonToAdvance: {fileID: 0}
   darkBackdropOverlay: {fileID: 1202028530}
   autoStyleBackdrop: 1
   backdropColor: {r: 0, g: 0, b: 0, a: 0.65}
-  saveCompletionPerAccount: 1
+  saveCompletionPerAccountAndScene: 1
 --- !u!4 &1109234336
 Transform:
   m_ObjectHideFlags: 0

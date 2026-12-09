@@ -4142,17 +4142,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39b54a2c2e8a7fd4da1612e9ad6b79de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialTrack
-  tutorialPopups:
-  - {fileID: 1851735376}
-  - {fileID: 225474018}
-  - {fileID: 270598623}
-  - {fileID: 1575488514}
-  - {fileID: 446183775}
-  - {fileID: 645339079}
+  tutorialSteps:
+  - popupObject: {fileID: 1851735376}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 225474018}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 270598623}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 1575488514}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 446183775}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 645339079}
+    requiredButtonToAdvance: {fileID: 0}
   darkBackdropOverlay: {fileID: 1784498423}
   autoStyleBackdrop: 1
   backdropColor: {r: 0, g: 0, b: 0, a: 0.65}
-  saveCompletionPerAccount: 1
+  saveCompletionPerAccountAndScene: 1
 --- !u!4 &594586159
 Transform:
   m_ObjectHideFlags: 0

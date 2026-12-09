@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,36 +7,43 @@ using UnityEngine.SceneManagement;
 
 public class TutorialTrack : MonoBehaviour
 {
-    [Header("Daftar Popup Tutorial (Urut dari Pertama sampai Terakhir)")]
-    [Tooltip("Masukkan TutorPopup sampai TutorPopup (8) secara berurutan.")]
-    public List<GameObject> tutorialPopups = new List<GameObject>();
+    [Serializable]
+    public class TutorialStep
+    {
+        [Tooltip("GameObject popup tutorial untuk langkah ini.")]
+        public GameObject popupObject;
+
+        [Tooltip("Kosongkan jika pemain cukup klik di mana saja untuk lanjut. Isi dengan Button (misal RecapBtn) jika pemain harus menekan tombol tersebut untuk melanjutkan ke popup berikutnya.")]
+        public Button requiredButtonToAdvance;
+    }
+
+    [Header("Daftar Langkah Tutorial (Berurutan)")]
+    public List<TutorialStep> tutorialSteps = new List<TutorialStep>();
 
     [Header("Efek Latar Belakang Gelap")]
     [Tooltip("Panel Image hitam transparan full-screen yang berada tepat di belakang TutorPopup.")]
     public GameObject darkBackdropOverlay;
 
-    [Tooltip("Jika true, otomatis membuat/mengatur warna gelap pada Dark Backdrop Overlay.")]
     public bool autoStyleBackdrop = true;
     public Color backdropColor = new Color(0f, 0f, 0f, 0.65f);
 
-    [Header("Pengaturan Penyimpanan Status")]
-    [Tooltip("Jika true, status selesai tersimpan permanen di akun & PlayerPrefs (tidak muncul lagi saat buat save baru).")]
-    public bool saveCompletionPerAccount = true;
+    [Header("Penyimpanan Status Per Akun & Scene")]
+    [Tooltip("Jika true, status selesai tersimpan permanen untuk akun ini di scene ini (tidak muncul lagi saat buat save baru).")]
+    public bool saveCompletionPerAccountAndScene = true;
 
     private int currentStepIndex = -1;
     private bool isTutorialRunning = false;
+    private Button currentlyHookedButton;
 
     private void Start()
     {
-        // Pastikan semua popup dan backdrop mati dulu di awal frame
         HideAllPopups();
         if (darkBackdropOverlay != null)
         {
             darkBackdropOverlay.SetActive(false);
         }
 
-        // Cek apakah pemain sudah pernah menyelesaikan tutorial ini sebelumnya
-        if (saveCompletionPerAccount && HasCompletedTutorialBefore())
+        if (saveCompletionPerAccountAndScene && HasCompletedTutorialBefore())
         {
             return;
         }
@@ -43,20 +51,20 @@ public class TutorialTrack : MonoBehaviour
         StartTutorial();
     }
 
+    private void OnDestroy()
+    {
+        UnhookCurrentButton();
+    }
+
     public void StartTutorial()
     {
-        if (tutorialPopups == null || tutorialPopups.Count == 0)
+        if (tutorialSteps == null || tutorialSteps.Count == 0)
         {
-            Debug.LogWarning("[TutorialTrack] Daftar tutorialPopups masih kosong!");
+            Debug.LogWarning("[TutorialTrack] Daftar tutorialSteps masih kosong!");
             return;
         }
 
         SetupBackdropAndClickHandlers();
-
-        if (darkBackdropOverlay != null)
-        {
-            darkBackdropOverlay.SetActive(true);
-        }
 
         isTutorialRunning = true;
         currentStepIndex = 0;
@@ -67,16 +75,20 @@ public class TutorialTrack : MonoBehaviour
     {
         if (!isTutorialRunning) return;
 
-        // Matikan popup yang sedang tampil saat ini
-        if (currentStepIndex >= 0 && currentStepIndex < tutorialPopups.Count && tutorialPopups[currentStepIndex] != null)
+        UnhookCurrentButton();
+
+        if (currentStepIndex >= 0 && currentStepIndex < tutorialSteps.Count)
         {
-            tutorialPopups[currentStepIndex].SetActive(false);
+            GameObject currentPopup = tutorialSteps[currentStepIndex].popupObject;
+            if (currentPopup != null)
+            {
+                currentPopup.SetActive(false);
+            }
         }
 
         currentStepIndex++;
 
-        // Jika masih ada popup berikutnya, tampilkan
-        if (currentStepIndex < tutorialPopups.Count)
+        if (currentStepIndex < tutorialSteps.Count)
         {
             ShowStep(currentStepIndex);
         }
@@ -88,17 +100,54 @@ public class TutorialTrack : MonoBehaviour
 
     private void ShowStep(int index)
     {
-        for (int i = 0; i < tutorialPopups.Count; i++)
+        for (int i = 0; i < tutorialSteps.Count; i++)
         {
-            if (tutorialPopups[i] != null)
+            if (tutorialSteps[i].popupObject != null)
             {
-                tutorialPopups[i].SetActive(i == index);
+                tutorialSteps[i].popupObject.SetActive(i == index);
             }
+        }
+
+        TutorialStep activeStep = tutorialSteps[index];
+        bool waitForSpecificButton = activeStep.requiredButtonToAdvance != null;
+
+        if (darkBackdropOverlay != null)
+        {
+            darkBackdropOverlay.SetActive(true);
+            Image bgImage = darkBackdropOverlay.GetComponent<Image>();
+            if (bgImage != null)
+            {
+                // Jika langkah ini meminta pemain menekan tombol tertentu (misal RecapBtn),
+                // matikan raycastTarget backdrop agar tombol tersebut bisa diklik pemain.
+                bgImage.raycastTarget = !waitForSpecificButton;
+            }
+        }
+
+        if (waitForSpecificButton)
+        {
+            currentlyHookedButton = activeStep.requiredButtonToAdvance;
+            currentlyHookedButton.onClick.RemoveListener(HandleRequiredButtonClicked);
+            currentlyHookedButton.onClick.AddListener(HandleRequiredButtonClicked);
+        }
+    }
+
+    private void HandleRequiredButtonClicked()
+    {
+        AdvanceToNextStep();
+    }
+
+    private void UnhookCurrentButton()
+    {
+        if (currentlyHookedButton != null)
+        {
+            currentlyHookedButton.onClick.RemoveListener(HandleRequiredButtonClicked);
+            currentlyHookedButton = null;
         }
     }
 
     private void FinishTutorial()
     {
+        UnhookCurrentButton();
         isTutorialRunning = false;
         currentStepIndex = -1;
 
@@ -114,20 +163,19 @@ public class TutorialTrack : MonoBehaviour
 
     private void HideAllPopups()
     {
-        if (tutorialPopups == null) return;
+        if (tutorialSteps == null) return;
 
-        foreach (GameObject popup in tutorialPopups)
+        foreach (TutorialStep step in tutorialSteps)
         {
-            if (popup != null)
+            if (step != null && step.popupObject != null)
             {
-                popup.SetActive(false);
+                step.popupObject.SetActive(false);
             }
         }
     }
 
     private void SetupBackdropAndClickHandlers()
     {
-        // Pasang detektor klik pada latar belakang gelap (menangkap klik di luar popup sekaligus memblokir tombol di bawahnya)
         if (darkBackdropOverlay != null)
         {
             Image bgImage = darkBackdropOverlay.GetComponent<Image>();
@@ -142,86 +190,82 @@ public class TutorialTrack : MonoBehaviour
                 bgImage.color = backdropColor;
             }
 
-            AttachClickForwarder(darkBackdropOverlay);
+            AttachClickForwarder(darkBackdropOverlay, isBackdrop: true);
         }
 
-        // Pasang juga detektor klik pada setiap popup agar klik di dalam kotak popup tetap lanjut ke step berikutnya
-        foreach (GameObject popup in tutorialPopups)
+        for (int i = 0; i < tutorialSteps.Count; i++)
         {
-            if (popup != null)
+            TutorialStep step = tutorialSteps[i];
+            if (step != null && step.popupObject != null)
             {
-                AttachClickForwarder(popup);
+                AttachClickForwarder(step.popupObject, isBackdrop: false);
             }
         }
     }
 
-    private void AttachClickForwarder(GameObject target)
+    private void AttachClickForwarder(GameObject target, bool isBackdrop)
     {
         TutorialClickAdvance clicker = target.GetComponent<TutorialClickAdvance>();
         if (clicker == null)
         {
             clicker = target.AddComponent<TutorialClickAdvance>();
         }
-        clicker.Initialize(this);
+        clicker.Initialize(this, isBackdrop);
     }
 
-    private string GetFallbackPrefsKey()
+    public bool CanAdvanceByGenericClick()
+    {
+        if (!isTutorialRunning || currentStepIndex < 0 || currentStepIndex >= tutorialSteps.Count)
+            return false;
+
+        // Jangan lanjut lewat klik sembarang jika langkah aktif mewajibkan klik tombol tertentu
+        return tutorialSteps[currentStepIndex].requiredButtonToAdvance == null;
+    }
+
+    private string GetCompletionPrefsKey()
     {
         string sceneName = SceneManager.GetActiveScene().name;
         string user = (SaveSystemManager.Instance != null && !string.IsNullOrEmpty(SaveSystemManager.Instance.CurrentLoggedInUser))
-            ? SaveSystemManager.Instance.CurrentLoggedInUser
+            ? SaveSystemManager.Instance.CurrentLoggedInUser.Trim().ToLowerInvariant()
             : "guest";
 
-        return $"TutorialDone_{sceneName}_{user}";
+        return $"TutorialDone_{user}_{sceneName}";
     }
 
     private bool HasCompletedTutorialBefore()
     {
-        // 1. Cek dari database akun di SaveSystemManager (berlaku lintas semua save file milik akun tersebut)
-        if (SaveSystemManager.Instance != null && SaveSystemManager.Instance.IsTutorialCompleted)
-        {
-            return true;
-        }
-
-        // 2. Fallback PlayerPrefs (jika scene dijalankan langsung tanpa lewat login)
-        return PlayerPrefs.GetInt(GetFallbackPrefsKey(), 0) == 1;
+        return PlayerPrefs.GetInt(GetCompletionPrefsKey(), 0) == 1;
     }
 
     private void MarkTutorialAsCompleted()
     {
-        if (SaveSystemManager.Instance != null && !string.IsNullOrEmpty(SaveSystemManager.Instance.CurrentLoggedInUser))
-        {
-            SaveSystemManager.Instance.CompleteTutorial();
-        }
-
-        PlayerPrefs.SetInt(GetFallbackPrefsKey(), 1);
+        PlayerPrefs.SetInt(GetCompletionPrefsKey(), 1);
         PlayerPrefs.Save();
     }
 
-    [ContextMenu("Reset Tutorial Status (Untuk Testing)")]
+    [ContextMenu("Reset Tutorial Status Scene Ini (Untuk Testing)")]
     public void ResetTutorialForTesting()
     {
-        PlayerPrefs.DeleteKey(GetFallbackPrefsKey());
+        PlayerPrefs.DeleteKey(GetCompletionPrefsKey());
         PlayerPrefs.Save();
-        Debug.Log("[TutorialTrack] Status tutorial di-reset untuk testing.");
+        Debug.Log($"[TutorialTrack] Status tutorial untuk '{GetCompletionPrefsKey()}' berhasil di-reset.");
     }
 }
 
-/// <summary>
-/// Komponen pembantu otomatis untuk mendeteksi klik mouse/sentuhan di mana saja pada layer tutorial.
-/// </summary>
 public class TutorialClickAdvance : MonoBehaviour, IPointerClickHandler
 {
     private TutorialTrack ownerTrack;
+    private bool isBackdropLayer;
 
-    public void Initialize(TutorialTrack track)
+    public void Initialize(TutorialTrack track, bool isBackdrop)
     {
         ownerTrack = track;
+        isBackdropLayer = isBackdrop;
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (ownerTrack != null)
+        if (ownerTrack != null && ownerTrack.CanAdvanceByGenericClick())
         {
             ownerTrack.AdvanceToNextStep();
         }

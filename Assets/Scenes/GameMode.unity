@@ -12436,21 +12436,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39b54a2c2e8a7fd4da1612e9ad6b79de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialTrack
-  tutorialPopups:
-  - {fileID: 1617341858}
-  - {fileID: 118833793}
-  - {fileID: 25004857}
-  - {fileID: 1977541446}
-  - {fileID: 1462502871}
-  - {fileID: 646287360}
-  - {fileID: 390081214}
-  - {fileID: 1083439366}
-  - {fileID: 784370500}
-  - {fileID: 325490863}
+  tutorialSteps:
+  - popupObject: {fileID: 1617341858}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 118833793}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 25004857}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 1977541446}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 1462502871}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 646287360}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 390081214}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 1083439366}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 784370500}
+    requiredButtonToAdvance: {fileID: 0}
+  - popupObject: {fileID: 325490863}
+    requiredButtonToAdvance: {fileID: 0}
   darkBackdropOverlay: {fileID: 1394507721}
   autoStyleBackdrop: 1
   backdropColor: {r: 0, g: 0, b: 0, a: 0.65}
-  saveCompletionPerAccount: 1
+  saveCompletionPerAccountAndScene: 1
 --- !u!4 &2040181716
 Transform:
   m_ObjectHideFlags: 0

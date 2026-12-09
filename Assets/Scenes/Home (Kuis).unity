@@ -5331,6 +5331,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 383523222}
     - target: {fileID: 7376146130830704782, guid: 9042de2f42c1ab7429a3a7c3ca2fc0c8, type: 3}
+      propertyPath: tier0CashReward
+      value: 2000000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7376146130830704782, guid: 9042de2f42c1ab7429a3a7c3ca2fc0c8, type: 3}
+      propertyPath: tier1CashReward
+      value: 4000000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7376146130830704782, guid: 9042de2f42c1ab7429a3a7c3ca2fc0c8, type: 3}
       propertyPath: fillInInputField
       value: 
       objectReference: {fileID: 976694976}

@@ -108,7 +108,7 @@ public class WarningPopUp : MonoBehaviour
         {
             int targetSpoofedDay = simMgr.currentDay + info.daysRemaining;
             bodyText.text =
-                $"Dalam <b>{info.daysRemaining} hari lagi</b> (Day {targetSpoofedDay}), Bursa akan melakukan evaluasi indeks LQ45.\n\n" +
+                $"Dalam <b>{info.daysRemaining} hari lagi</b> (Day {targetSpoofedDay}), Bursa akan melakukan evaluasi indeks.\n\n" +
                 $"Saham yang akan <b>KELUAR</b>: <color=#FF5555><b>{removedList}</b></color>\n" +
                 $"Saham yang akan <b>MASUK</b>: <color=#55FF77><b>{addedList}</b></color>" +
                 portfolioNote;
@@ -116,7 +116,7 @@ public class WarningPopUp : MonoBehaviour
         else
         {
             bodyText.text =
-                $"<b>Hari ini (Day {simMgr.currentDay})</b> evaluasi indeks LQ45 resmi berlaku.\n\n" +
+                $"<b>Hari ini (Day {simMgr.currentDay})</b> evaluasi indeks resmi berlaku.\n\n" +
                 $"Saham yang <b>KELUAR</b>: <color=#FF5555><b>{removedList}</b></color>\n" +
                 $"Saham yang <b>MASUK</b>: <color=#55FF77><b>{addedList}</b></color>" +
                 portfolioNote;

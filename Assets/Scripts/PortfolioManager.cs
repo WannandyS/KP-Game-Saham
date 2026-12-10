@@ -245,7 +245,7 @@ public class PortfolioManager : MonoBehaviour
             Position pos = kvp.Value;
             if (pos.totalShares <= 0) continue;
 
-            float marketPrice = GetLatestClosePriceForTicker(pos.stockSymbol, activeDatasetDay);
+            float marketPrice = GetClosePriceOnDatasetDay(pos.stockSymbol, activeDatasetDay);
             if (marketPrice <= 0f)
             {
                 marketPrice = pos.AverageBuyPrice;
@@ -257,9 +257,14 @@ public class PortfolioManager : MonoBehaviour
         return currentCash + totalEquityValue;
     }
 
-    private float GetLatestClosePriceForTicker(string ticker, int datasetDay)
+    public float GetClosePriceOnDatasetDay(string ticker, int datasetDay)
     {
-        TextAsset csv = Resources.Load<TextAsset>(ticker);
+        string cleanTicker = CleanTicker(ticker);
+        TextAsset csv = Resources.Load<TextAsset>(cleanTicker);
+        if (csv == null)
+        {
+            csv = Resources.Load<TextAsset>($"{cleanTicker}_csv");
+        }
         if (csv == null) return 0f;
 
         string[] lines = csv.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);

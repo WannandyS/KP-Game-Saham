@@ -39,6 +39,7 @@ public class LQ45IndexManager : MonoBehaviour
     private readonly HashSet<string> trackedIndexTickers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     public event Action OnIndexConstituentsUpdated;
+    public event Action<string, int, float> OnStockAutoLiquidatedFromIndex;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void AutoBootstrap()
@@ -72,7 +73,9 @@ public class LQ45IndexManager : MonoBehaviour
     private void Start()
     {
         SubscribeToDaySimulation();
-        LogCurrentCalendarDate(GetCurrentActiveDatasetDay());
+        int currentDatasetDay = GetCurrentActiveDatasetDay();
+        LogCurrentCalendarDate(currentDatasetDay);
+        ForceSellRemovedStocksOnEvaluationDay(currentDatasetDay);
         OnIndexConstituentsUpdated?.Invoke();
     }
 
@@ -138,8 +141,59 @@ public class LQ45IndexManager : MonoBehaviour
 
     private void HandleDayChanged(int spoofedDay)
     {
-        LogCurrentCalendarDate(GetCurrentActiveDatasetDay());
+        int currentDatasetDay = GetCurrentActiveDatasetDay();
+        LogCurrentCalendarDate(currentDatasetDay);
+
+        // Jual paksa seluruh saham yang dimiliki jika hari ini adalah hari evaluasi dan saham tersebut keluar dari indeks LQ45
+        ForceSellRemovedStocksOnEvaluationDay(currentDatasetDay);
+
         OnIndexConstituentsUpdated?.Invoke();
+    }
+
+    /// <summary>
+    /// Mengecek apakah hari ini terjadi evaluasi masuk/keluar indeks (daysRemaining == 0),
+    /// lalu otomatis menjual seluruh kepemilikan saham yang keluar dari indeks.
+    /// </summary>
+    public void ForceSellRemovedStocksOnEvaluationDay(int currentDatasetDay)
+    {
+        if (PortfolioManager.Instance == null) return;
+
+        if (TryGetEvaluationReminder(currentDatasetDay, out EvaluationSummary summary) && summary.daysRemaining == 0)
+        {
+            int spoofedDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : currentDatasetDay;
+            string evalDateStr = datasetDayToDate.TryGetValue(currentDatasetDay, out DateTime dt)
+                ? $"{dt:yyyy-MM-dd} (Keluar Indeks)"
+                : $"Day {spoofedDay} (Keluar Indeks)";
+
+            foreach (string rawTicker in summary.removedTickers)
+            {
+                string ticker = CleanTicker(rawTicker);
+                if (string.IsNullOrEmpty(ticker)) continue;
+
+                int ownedLots = PortfolioManager.Instance.GetOwnedLots(ticker);
+                if (ownedLots <= 0) continue;
+
+                float sellPrice = PortfolioManager.Instance.GetClosePriceOnDatasetDay(ticker, currentDatasetDay);
+                if (sellPrice <= 0f)
+                {
+                    var holdings = PortfolioManager.Instance.GetAllHoldings();
+                    if (holdings.TryGetValue(ticker, out var pos) && pos.AverageBuyPrice > 0f)
+                    {
+                        sellPrice = pos.AverageBuyPrice;
+                    }
+                }
+
+                if (sellPrice > 0f)
+                {
+                    bool sold = PortfolioManager.Instance.ExecuteSell(ticker, evalDateStr, spoofedDay, ownedLots, sellPrice);
+                    if (sold)
+                    {
+                        Debug.Log($"[LQ45IndexManager] Auto-Sell {ownedLots} lot {ticker} @ Rp {sellPrice:N0} karena keluar dari indeks LQ45 pada {evalDateStr}.");
+                        OnStockAutoLiquidatedFromIndex?.Invoke(ticker, ownedLots, sellPrice);
+                    }
+                }
+            }
+        }
     }
 
     private void LogCurrentCalendarDate(int datasetDay)

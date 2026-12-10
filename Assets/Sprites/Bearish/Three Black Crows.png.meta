@@ -1,28 +1,28 @@
 fileFormatVersion: 2
-guid: 959daebf6f4a4824898a7deebc2052f7
+guid: 683448c0cf8bbea4d8e2682b0bc19606
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3295508219213732144
-    second: Three Black Crows (2)_0
+      213: -32151838589455612
+    second: Three Black Crows_0
   - first:
-      213: -2563524969224295076
-    second: Three Black Crows (2)_1
+      213: -1838801747997761071
+    second: Three Black Crows_1
   - first:
-      213: -4861153996490820394
-    second: Three Black Crows (2)_2
+      213: -6544575486514371829
+    second: Three Black Crows_2
   - first:
-      213: 1859392659814163488
-    second: Three Black Crows (2)_3
+      213: -8361706931872691956
+    second: Three Black Crows_3
   - first:
-      213: 1431855063715182630
-    second: Three Black Crows (2)_4
+      213: -2659384774124292515
+    second: Three Black Crows_4
   - first:
-      213: 1244692232162663199
-    second: Three Black Crows (2)_5
+      213: 6833048844183916430
+    second: Three Black Crows_5
   - first:
-      213: -317591396285219343
-    second: Three Black Crows (2)_6
+      213: 516461125715188137
+    second: Three Black Crows_6
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -118,11 +118,11 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Three Black Crows (2)_0
+      name: Three Black Crows_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 121
+        y: 241
         width: 5
         height: 149
       alignment: 0
@@ -133,18 +133,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0d6a2672cb00442d0800000000000000
-      internalID: -3295508219213732144
+      spriteID: 403fff9b216cd8ff0800000000000000
+      internalID: -32151838589455612
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three Black Crows (2)_1
+      name: Three Black Crows_1
       rect:
         serializedVersion: 2
         x: 47
-        y: 109
+        y: 229
         width: 6
         height: 150
       alignment: 0
@@ -155,18 +155,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c5daa846f978c6cd0800000000000000
-      internalID: -2563524969224295076
+      spriteID: 1d1e9367d834b76e0800000000000000
+      internalID: -1838801747997761071
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three Black Crows (2)_2
+      name: Three Black Crows_2
       rect:
         serializedVersion: 2
         x: 87
-        y: 69
+        y: 189
         width: 40
         height: 138
       alignment: 0
@@ -177,18 +177,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6d4b1b81236b98cb0800000000000000
-      internalID: -4861153996490820394
+      spriteID: b03e498054ffc25a0800000000000000
+      internalID: -6544575486514371829
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three Black Crows (2)_3
+      name: Three Black Crows_3
       rect:
         serializedVersion: 2
         x: 147
-        y: 39
+        y: 159
         width: 40
         height: 138
       alignment: 0
@@ -199,20 +199,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 024213ac5c3edc910800000000000000
-      internalID: 1859392659814163488
+      spriteID: c098ec109df35fb80800000000000000
+      internalID: -8361706931872691956
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three Black Crows (2)_4
+      name: Three Black Crows_4
       rect:
         serializedVersion: 2
         x: 207
-        y: 0
+        y: 119
         width: 40
-        height: 137
+        height: 138
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -221,18 +221,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 628769a1898fed310800000000000000
-      internalID: 1431855063715182630
+      spriteID: d563d3153a7f71bd0800000000000000
+      internalID: -2659384774124292515
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three Black Crows (2)_5
+      name: Three Black Crows_5
       rect:
         serializedVersion: 2
         x: 279
-        y: 41
+        y: 39
         width: 6
         height: 150
       alignment: 0
@@ -243,20 +243,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f1b5eb09df8064110800000000000000
-      internalID: 1244692232162663199
+      spriteID: e8fc97288bdd3de50800000000000000
+      internalID: 6833048844183916430
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three Black Crows (2)_6
+      name: Three Black Crows_6
       rect:
         serializedVersion: 2
-        x: 317
-        y: 57
+        x: 325
+        y: 0
         width: 5
-        height: 150
+        height: 149
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -265,8 +265,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1fdf2b8ce40b79bf0800000000000000
-      internalID: -317591396285219343
+      spriteID: 9a95d8258a6da2700800000000000000
+      internalID: 516461125715188137
       vertices: []
       indices: 
       edges: []
@@ -285,13 +285,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Three Black Crows (2)_0: -3295508219213732144
-      Three Black Crows (2)_1: -2563524969224295076
-      Three Black Crows (2)_2: -4861153996490820394
-      Three Black Crows (2)_3: 1859392659814163488
-      Three Black Crows (2)_4: 1431855063715182630
-      Three Black Crows (2)_5: 1244692232162663199
-      Three Black Crows (2)_6: -317591396285219343
+      Three Black Crows_0: -32151838589455612
+      Three Black Crows_1: -1838801747997761071
+      Three Black Crows_2: -6544575486514371829
+      Three Black Crows_3: -8361706931872691956
+      Three Black Crows_4: -2659384774124292515
+      Three Black Crows_5: 6833048844183916430
+      Three Black Crows_6: 516461125715188137
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,28 +1,28 @@
 fileFormatVersion: 2
-guid: f284d809a9f3aaf49b2c39e647e7b06b
+guid: 01e9c9d19c2a7e046a7ce3086e3e7798
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3229682683352048478
-    second: Three White Soldiers (2)_0
+      213: 7967443089672120525
+    second: Three White Soldiers_0
   - first:
-      213: -702058715932023808
-    second: Three White Soldiers (2)_1
+      213: -2981216028134058892
+    second: Three White Soldiers_1
   - first:
-      213: -2938793900795951712
-    second: Three White Soldiers (2)_2
+      213: -8292490624247028106
+    second: Three White Soldiers_2
   - first:
-      213: -603713135346633624
-    second: Three White Soldiers (2)_3
+      213: -6505636116969341003
+    second: Three White Soldiers_3
   - first:
-      213: 5418701909307359381
-    second: Three White Soldiers (2)_4
+      213: 3447972928586666752
+    second: Three White Soldiers_4
   - first:
-      213: -2527392212893072856
-    second: Three White Soldiers (2)_5
+      213: 1072013028264771964
+    second: Three White Soldiers_5
   - first:
-      213: 5627283041048062339
-    second: Three White Soldiers (2)_6
+      213: 3606874298304247014
+    second: Three White Soldiers_6
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -118,73 +118,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Three White Soldiers (2)_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 5
-        height: 149
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e53ed66f94322dc20800000000000000
-      internalID: 3229682683352048478
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Three White Soldiers (2)_1
-      rect:
-        serializedVersion: 2
-        x: 45
-        y: 13
-        width: 6
-        height: 150
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 004a7694159c146f0800000000000000
-      internalID: -702058715932023808
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Three White Soldiers (2)_2
-      rect:
-        serializedVersion: 2
-        x: 77
-        y: 67
-        width: 40
-        height: 138
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0a509f2848e4737d0800000000000000
-      internalID: -2938793900795951712
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Three White Soldiers (2)_3
+      name: Three White Soldiers_0
       rect:
         serializedVersion: 2
         x: 137
@@ -199,20 +133,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8643d6d1a1e2f97f0800000000000000
-      internalID: -603713135346633624
+      spriteID: dc82c08d64b029e60800000000000000
+      internalID: 7967443089672120525
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three White Soldiers (2)_4
+      name: Three White Soldiers_1
       rect:
         serializedVersion: 2
         x: 197
         y: 147
         width: 40
-        height: 137
+        height: 138
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -221,18 +155,18 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5900fff4da8133b40800000000000000
-      internalID: 5418701909307359381
+      spriteID: 4745e5c41d790a6d0800000000000000
+      internalID: -2981216028134058892
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three White Soldiers (2)_5
+      name: Three White Soldiers_2
       rect:
         serializedVersion: 2
         x: 267
-        y: 117
+        y: 197
         width: 6
         height: 150
       alignment: 0
@@ -243,19 +177,63 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8228b6e4c26ececd0800000000000000
-      internalID: -2527392212893072856
+      spriteID: 676af7676b72bec80800000000000000
+      internalID: -8292490624247028106
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Three White Soldiers (2)_6
+      name: Three White Soldiers_3
       rect:
         serializedVersion: 2
         x: 313
-        y: 107
+        y: 229
         width: 5
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bf37128b6657b5a0800000000000000
+      internalID: -6505636116969341003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Three White Soldiers_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 5
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00352934c19a9df20800000000000000
+      internalID: 3447972928586666752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Three White Soldiers_5
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 13
+        width: 6
         height: 150
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -265,8 +243,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 389ef387c10281e40800000000000000
-      internalID: 5627283041048062339
+      spriteID: c7100506b2e80ee00800000000000000
+      internalID: 1072013028264771964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Three White Soldiers_6
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 67
+        width: 40
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e439e370113e0230800000000000000
+      internalID: 3606874298304247014
       vertices: []
       indices: 
       edges: []
@@ -285,13 +285,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Three White Soldiers (2)_0: 3229682683352048478
-      Three White Soldiers (2)_1: -702058715932023808
-      Three White Soldiers (2)_2: -2938793900795951712
-      Three White Soldiers (2)_3: -603713135346633624
-      Three White Soldiers (2)_4: 5418701909307359381
-      Three White Soldiers (2)_5: -2527392212893072856
-      Three White Soldiers (2)_6: 5627283041048062339
+      Three White Soldiers_0: 7967443089672120525
+      Three White Soldiers_1: -2981216028134058892
+      Three White Soldiers_2: -8292490624247028106
+      Three White Soldiers_3: -6505636116969341003
+      Three White Soldiers_4: 3447972928586666752
+      Three White Soldiers_5: 1072013028264771964
+      Three White Soldiers_6: 3606874298304247014
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

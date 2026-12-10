@@ -31,7 +31,8 @@ public class SceneManagement : MonoBehaviour
 
     public void ExitGame()
     {
-        SceneManager.LoadScene("Menu");
+        Application.Quit();
+        Debug.Log("Quit");
     }
 
     public void Dashboard()
@@ -129,4 +130,6 @@ public class SceneManagement : MonoBehaviour
     {
         SceneManager.LoadScene("Lesson 8");
     }
+
+
 }

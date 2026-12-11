@@ -1,7 +1,11 @@
 {
   "questions": [
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Pola candle mana yang menunjukkan harga akan terus melanjutkan arahnya (Continuous)?",
       "options": [
@@ -63,7 +67,11 @@
       "generalExplanation": "Satu candlestick merangkum empat komponen harga (OHLC): Open (buka), High (tertinggi), Low (terendah), dan Close (tutup)."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Dari semua bentuk di bawah ini, manakah yang menunjukkan pola Engulfing?",
       "options": [
@@ -120,7 +128,11 @@
       "generalExplanation": "Doji mencerminkan keseimbangan antara kekuatan beli dan jual karena harga pembukaan dan penutupan berada di level yang sama."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Seorang trader melihat sebuah pola yang terbentuk dari dua candlestick. Candle pertama menunjukkan candle berwarna hijau yang kuat dan candle kedua menunjukkan candle merah dengan harga open yang lebih tinggi dari high sebelumnya dan close yang lebih rendah dari low sebelumnya. Pola ini adalah pola…",
       "options": [
@@ -151,7 +163,11 @@
       "generalExplanation": "Dark Cloud Cover muncul di puncak tren naik dan menandakan tekanan jual mulai mengambil alih setelah candle hijau yang kuat."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Apa yang membedakan sebuah pola Hammer dengan pola Hanging Man?",
       "options": [
@@ -177,7 +193,11 @@
       "generalExplanation": "Hammer (di bawah downtrend) menandakan pembalikan naik, sedangkan Hanging Man (di puncak uptrend) memperingatkan potensi pembalikan turun."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Dari semua bentuk di bawah ini, manakah yang berupa pola Marubozu?",
       "options": [
@@ -208,7 +228,11 @@
       "generalExplanation": "Marubozu (White maupun Black) menunjukkan dominasi penuh pembeli atau penjual karena hampir tidak ada shadow di atas maupun bawah."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Jika sebuah candle hijau memiliki shadow atas yang pendek atau tidak ada, hal ini berarti bahwa di periode tersebut harga berada pada posisi…",
       "options": [
@@ -239,7 +263,11 @@
       "generalExplanation": "Pada candle hijau (bullish), sisi atas body menunjukkan Close dan ujung garis atas menunjukkan High. Tanpa upper shadow berarti Close = High."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Sebuah pola yang menunjukkan vakum antara dua candle yang bersebelahan merupakan ciri khusus dari pola…",
       "options": [
@@ -270,7 +298,11 @@
       "generalExplanation": "Window terjadi ketika ada loncatan harga sehingga tidak ada transaksi di antara rentang candle sebelumnya dan candle berikutnya."
     },
     {
+<<<<<<< Updated upstream
       "category": 0,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Pola Harami merupakan pola dengan susunan candle dengan bentuk…",
       "options": [
@@ -301,7 +333,11 @@
       "generalExplanation": "Kata 'Harami' berasal dari bahasa Jepang yang berarti 'hamil', menggambarkan candle besar pertama yang menaungi candle kecil kedua di dalamnya."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Dalam trading saham di Indonesia (BEI), satuan 1 lot berarti … lembar saham.",
       "options": [
@@ -332,7 +368,11 @@
       "generalExplanation": "Aturan perdagangan Bursa Efek Indonesia menetapkan bahwa 1 lot = 100 lembar saham."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 2,
+>>>>>>> Stashed changes
       "format": 1,
       "questionPrompt": "Jika sebuah perusahaan memiliki {0} juta lot saham dengan harga per saham senilai Rp{1}, berapakah Market Cap perusahaan tersebut? (Jawab dalam satuan Miliar Rupiah, angka saja)",
       "options": [],
@@ -346,7 +386,11 @@
       "generalExplanation": "Market Cap = (Jumlah Lot × 100 lembar) × Harga per Saham."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 2,
+>>>>>>> Stashed changes
       "format": 1,
       "questionPrompt": "Seorang investor membeli {0} lot saham di harga Rp{1}/saham. Dia kemudian membeli lagi {2} lot saham di harga Rp{3}/saham. Berapakah harga average saham investor tersebut tanpa memperhitungkan fee beli?",
       "options": [],
@@ -360,7 +404,11 @@
       "generalExplanation": "Harga Average = ((Lot 1 × Harga 1) + (Lot 2 × Harga 2)) ÷ Total Lot."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 2,
+>>>>>>> Stashed changes
       "format": 1,
       "questionPrompt": "Seorang investor membeli {0} lot saham di harga Rp{1} dengan fee pembelian sebesar 0,2% dan menjual seluruh saham tersebut di harga Rp{2} dengan fee penjualan sebesar 0,3%. Berapakah keuntungan bersih investor tersebut?",
       "options": [],
@@ -374,7 +422,11 @@
       "generalExplanation": "Keuntungan Bersih = Hasil Jual Bersih (setelah dikurangi fee jual 0,3%) - Total Modal Beli (termasuk fee beli 0,2%)."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 2,
+>>>>>>> Stashed changes
       "format": 1,
       "questionPrompt": "Seorang investor membeli {0} lot saham pada harga Rp{1} per lembar dengan fee pembelian statis sebesar 0,2%. Berapakah total biaya (termasuk fee) yang harus dibayar investor tersebut?",
       "options": [],
@@ -388,7 +440,11 @@
       "generalExplanation": "Total Biaya Beli = (Lot × 100 × Harga) + (0,2% × Nilai Pembelian)."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Istilah untuk sebuah tawaran pembelian / penjualan yang belum menemukan pasangannya adalah…",
       "options": [
@@ -450,7 +506,11 @@
       "generalExplanation": "Fee jual lebih besar daripada fee beli karena transaksi penjualan saham dikenakan Pajak Penghasilan (PPh) final sebesar 0,1%."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Jika seorang investor memiliki 12 lot saham, berapa lembar saham yang dimiliki oleh investor tersebut?",
       "options": [
@@ -543,7 +603,11 @@
       "generalExplanation": "Konversikan lot ke lembar terlebih dahulu: 400 juta lot × 100 = 40 miliar lembar. Lalu bagi Market Cap (2.000 miliar) dengan 40 miliar = Rp50."
     },
     {
+<<<<<<< Updated upstream
       "category": 1,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Istilah untuk kerugian yang dialami saat melakukan penjualan saham adalah…",
       "options": [
@@ -574,7 +638,11 @@
       "generalExplanation": "Kebalikan dari Capital Gain (untung saat jual lebih tinggi dari harga beli) adalah Capital Loss (rugi saat jual lebih rendah dari harga beli)."
     },
     {
+<<<<<<< Updated upstream
       "category": 2,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Fungsi utama indeks saham adalah…",
       "options": [
@@ -600,7 +668,11 @@
       "generalExplanation": "Indeks membantu investor menilai apakah kondisi pasar atau sektor tertentu sedang menguat (bullish) atau melemah (bearish) secara keseluruhan."
     },
     {
+<<<<<<< Updated upstream
       "category": 2,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Sebuah Ticker (kode saham) untuk sebuah perusahaan di bursa biasanya terdiri dari ___ huruf.",
       "options": [
@@ -631,7 +703,11 @@
       "generalExplanation": "Setiap emiten yang melantai di BEI diberikan kode ticker 4 huruf kapital sebagai identitas unik saat transaksi."
     },
     {
+<<<<<<< Updated upstream
       "category": 2,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Dari pilihan ini, manakah yang bukan merupakan cara pembobotan nilai indeks di pasar saham?",
       "options": [
@@ -662,7 +738,11 @@
       "generalExplanation": "Indeks saham umumnya dibobotkan berdasarkan kapitalisasi pasar (market cap), free-float, likuiditas, atau bobot rata (equal weight)."
     },
     {
+<<<<<<< Updated upstream
       "category": 2,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Apa fungsi utama dilaksanakannya sebuah RUPS?",
       "options": [
@@ -688,7 +768,11 @@
       "generalExplanation": "RUPS adalah forum tertinggi pemegang saham untuk mengevaluasi kinerja manajemen dan menetapkan keputusan strategis perusahaan."
     },
     {
+<<<<<<< Updated upstream
       "category": 2,
+=======
+      "category": 0,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Berikut merupakan contoh jenis berita di pasar saham, kecuali…",
       "options": [
@@ -719,7 +803,11 @@
       "generalExplanation": "Rumor, Corporate Action, dan keterbukaan informasi internal memengaruhi sentimen investor, sedangkan Phishing adalah kejahatan keamanan siber."
     },
     {
+<<<<<<< Updated upstream
       "category": 2,
+=======
+      "category": 1,
+>>>>>>> Stashed changes
       "format": 0,
       "questionPrompt": "Jika sebuah indeks dengan pembobotan rata tidak menunjukkan penurunan, namun sebagian saham indeks tersebut bergerak turun, apa yang bisa mengakibatkan hal ini?",
       "options": [

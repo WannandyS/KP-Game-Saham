@@ -17,6 +17,10 @@ public class StockRowUI : MonoBehaviour
     public Button seeDetailButton;
     public Button seeGraphButton;
 
+    [Header("Scene Navigation")]
+    public string detailSceneName = "GameMode (Detail Perusahaan)";
+    public string graphSceneName = "GameMode";
+
     [Header("Data References")]
     private StockRowData currentData;
     private TextAsset currentPriceCsv;
@@ -36,7 +40,6 @@ public class StockRowUI : MonoBehaviour
             return;
         }
 
-        // Jika companyName tidak diisi dari controller, otomatis ambil dari SelectedStockData
         if (string.IsNullOrEmpty(companyName))
         {
             companyFullName = SelectedStockData.GetCompanyName(data.stockSymbol);
@@ -46,7 +49,6 @@ public class StockRowUI : MonoBehaviour
             companyFullName = companyName;
         }
 
-        // Tampilkan data ke UI Text
         if (symbolText != null)
         {
             symbolText.text = data.stockSymbol;
@@ -56,9 +58,8 @@ public class StockRowUI : MonoBehaviour
             Debug.LogWarning($"[StockRowUI] Slot 'Symbol Text' di Prefab {gameObject.name} belum di-assign di Inspector!");
         }
 
-        // PERBAIKAN: Awalan "Rp" dihapus, langsung menampilkan format angka
         if (priceText != null) priceText.text = data.price.ToString("#,##0");
-        
+
         if (changeText != null)
         {
             string sign = data.changePercent > 0 ? "+" : "";
@@ -70,7 +71,6 @@ public class StockRowUI : MonoBehaviour
         if (marketCapText != null) marketCapText.text = FormatLargeNumber(data.marketCap);
         if (valueText != null) valueText.text = FormatLargeNumber(data.value);
 
-        // Hubungkan Listener Tombol
         if (seeDetailButton != null)
         {
             seeDetailButton.onClick.RemoveAllListeners();
@@ -87,25 +87,30 @@ public class StockRowUI : MonoBehaviour
     private void OnOpenDetail()
     {
         SaveSelectedData(openOnGraph: false);
-        SceneManager.LoadScene("Gamemode (Detail Perusahaan)");
+        SceneManager.LoadScene(detailSceneName);
     }
 
     private void OnOpenGraph()
     {
         SaveSelectedData(openOnGraph: true);
-        SceneManager.LoadScene("Gamemode (Detail Perusahaan)");
+        SceneManager.LoadScene(graphSceneName);
     }
 
     private void SaveSelectedData(bool openOnGraph)
     {
         if (currentData == null) return;
 
-        SelectedStockData.StockTicker = currentData.stockSymbol;
-        SelectedStockData.CompanyName = !string.IsNullOrEmpty(companyFullName) 
-            ? companyFullName 
-            : SelectedStockData.GetCompanyName(currentData.stockSymbol);
-            
-        SelectedStockData.PriceCsvAsset = currentPriceCsv;
+        string cleanTicker = currentData.stockSymbol.Trim().ToUpper();
+        SelectedStockData.StockTicker = cleanTicker;
+        SelectedStockData.CompanyName = !string.IsNullOrEmpty(companyFullName)
+            ? companyFullName
+            : SelectedStockData.GetCompanyName(cleanTicker);
+
+        TextAsset csvToUse = currentPriceCsv != null
+            ? currentPriceCsv
+            : Resources.Load<TextAsset>(cleanTicker);
+
+        SelectedStockData.PriceCsvAsset = csvToUse;
         SelectedStockData.OpenOnGraphTab = openOnGraph;
     }
 

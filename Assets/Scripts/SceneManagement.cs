@@ -3,7 +3,9 @@ using UnityEngine.SceneManagement;
 
 public class SceneManagement : MonoBehaviour
 {
-    //Education Mode
+    private static string previousMainSceneBeforePortfolio = "GameMode";
+
+    // Education Mode
     public void Home()
     {
         SceneManager.LoadScene("Home (Dashboard)");
@@ -55,20 +57,41 @@ public class SceneManagement : MonoBehaviour
         SceneManager.LoadScene("Home (Kuis)");
     }
 
-    //GameMode
+    // GameMode
     public void GameWatchlist()
     {
+        previousMainSceneBeforePortfolio = "GameMode";
         SceneManager.LoadScene("GameMode");
     }
 
     public void GameMarket()
     {
+        previousMainSceneBeforePortfolio = "GameMode (Market)";
         SceneManager.LoadScene("GameMode (Market)");
     }
 
     public void GamePortofolio()
     {
+        string currentScene = SceneManager.GetActiveScene().name;
+
+        if (currentScene == "GameMode" || currentScene == "GameMode (Market)")
+        {
+            previousMainSceneBeforePortfolio = currentScene;
+        }
+
         SceneManager.LoadScene("GameMode (Portofolio)");
+    }
+
+    public void BackFromPortofolio()
+    {
+        if (previousMainSceneBeforePortfolio == "GameMode (Market)")
+        {
+            SceneManager.LoadScene("GameMode (Market)");
+        }
+        else
+        {
+            SceneManager.LoadScene("GameMode");
+        }
     }
 
     public void GameLog()
@@ -130,6 +153,4 @@ public class SceneManagement : MonoBehaviour
     {
         SceneManager.LoadScene("Lesson 8");
     }
-
-
 }

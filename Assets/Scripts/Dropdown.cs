@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -26,16 +27,31 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
 
     void Start()
     {
-        dropdownPanel.SetActive(false);
+        if (dropdownPanel != null)
+        {
+            dropdownPanel.SetActive(false);
+        }
 
         if (mainButton != null)
         {
+            mainButton.onClick.RemoveListener(ToggleDropdown);
             mainButton.onClick.AddListener(ToggleDropdown);
         }
 
         if (searchInput != null)
         {
+            searchInput.onValueChanged.RemoveListener(FilterList);
             searchInput.onValueChanged.AddListener(FilterList);
+        }
+
+        if (chartController == null)
+        {
+            chartController = FindAnyObjectByType<CandlestickChart>();
+        }
+
+        if (volumeChartController == null)
+        {
+            volumeChartController = FindAnyObjectByType<VolumeChartCSV>();
         }
 
         if (tradeController == null)
@@ -85,6 +101,13 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
         }
     }
 
+    private string NormalizeTicker(string rawName)
+    {
+        if (string.IsNullOrWhiteSpace(rawName)) return "";
+        string clean = Regex.Replace(rawName.Trim(), @"(?i)(\.csv|_csv)$", "");
+        return clean.Replace(" ", "").ToUpperInvariant();
+    }
+
     private LQ45IndexManager GetIndexManager()
     {
         return LQ45IndexManager.Instance != null
@@ -112,15 +135,17 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
         if (csvDatasets.Count == 0) return;
 
         TextAsset initialCsv = null;
+        string requestedTicker = NormalizeTicker(SelectedStockData.StockTicker);
 
-        if (!string.IsNullOrEmpty(SelectedStockData.StockTicker) && IsTickerAvailable(SelectedStockData.StockTicker))
+        if (!string.IsNullOrEmpty(requestedTicker) && IsTickerAvailable(requestedTicker))
         {
-            initialCsv = csvDatasets.Find(x => x != null && x.name.Equals(SelectedStockData.StockTicker, System.StringComparison.OrdinalIgnoreCase));
+            initialCsv = csvDatasets.Find(x =>
+                x != null && NormalizeTicker(x.name) == requestedTicker);
         }
 
         if (initialCsv == null)
         {
-            initialCsv = csvDatasets.Find(x => x != null && IsTickerAvailable(x.name));
+            initialCsv = csvDatasets.Find(x => x != null && IsTickerAvailable(NormalizeTicker(x.name)));
         }
 
         if (initialCsv != null)
@@ -133,7 +158,7 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
     {
         LQ45IndexManager mgr = GetIndexManager();
         if (mgr == null) return true;
-        return mgr.IsStockInLQ45(ticker);
+        return mgr.IsStockInLQ45(NormalizeTicker(ticker));
     }
 
     public void RefreshIndexAvailability()
@@ -144,12 +169,12 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (searchInput != null) searchInput.text = "";
+        if (searchInput != null) searchInput.SetTextWithoutNotify("");
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (!dropdownPanel.activeSelf)
+        if (dropdownPanel != null && !dropdownPanel.activeSelf)
         {
             RestoreText();
         }
@@ -157,11 +182,21 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
 
     private void RestoreText()
     {
-        if (searchInput != null) searchInput.text = currentSelectedTicker;
+        if (mainButtonText != null)
+        {
+            mainButtonText.text = currentSelectedTicker;
+        }
+
+        if (searchInput != null)
+        {
+            searchInput.SetTextWithoutNotify(currentSelectedTicker);
+        }
     }
 
     public void ToggleDropdown()
     {
+        if (dropdownPanel == null) return;
+
         bool isActive = !dropdownPanel.activeSelf;
         dropdownPanel.SetActive(isActive);
 
@@ -169,7 +204,7 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
         {
             if (searchInput != null)
             {
-                searchInput.text = "";
+                searchInput.SetTextWithoutNotify("");
                 searchInput.Select();
             }
             FilterList("");
@@ -182,16 +217,24 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
 
     private void GenerateAllItems()
     {
+        foreach (GameObject oldItem in itemGameObjects)
+        {
+            if (oldItem != null) Destroy(oldItem);
+        }
+        itemGameObjects.Clear();
+
         foreach (TextAsset csvFile in csvDatasets)
         {
             if (csvFile == null) continue;
 
+            string displayTicker = NormalizeTicker(csvFile.name);
             GameObject newItem = Instantiate(itemPrefab, contentContainer);
 
             TMP_Text itemText = newItem.GetComponentInChildren<TMP_Text>();
-            if (itemText != null) itemText.text = csvFile.name;
+            if (itemText != null) itemText.text = displayTicker;
 
-            newItem.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(csvFile));
+            TextAsset capturedCsv = csvFile;
+            newItem.GetComponent<Button>().onClick.AddListener(() => OnItemSelected(capturedCsv));
 
             itemGameObjects.Add(newItem);
         }
@@ -205,13 +248,14 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
         {
             if (csvDatasets[i] == null || i >= itemGameObjects.Count) continue;
 
-            if (!IsTickerAvailable(csvDatasets[i].name))
+            string cleanTicker = NormalizeTicker(csvDatasets[i].name);
+            if (!IsTickerAvailable(cleanTicker))
             {
                 itemGameObjects[i].SetActive(false);
                 continue;
             }
 
-            string stockName = csvDatasets[i].name.ToLower();
+            string stockName = cleanTicker.ToLower();
 
             if (string.IsNullOrEmpty(query) || stockName.StartsWith(query))
             {
@@ -228,13 +272,14 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
     {
         if (selectedCsv == null) return;
 
-        currentSelectedTicker = selectedCsv.name;
+        string cleanTicker = NormalizeTicker(selectedCsv.name);
+        currentSelectedTicker = cleanTicker;
 
-        SelectedStockData.StockTicker = selectedCsv.name;
+        SelectedStockData.StockTicker = cleanTicker;
         SelectedStockData.PriceCsvAsset = selectedCsv;
 
         RestoreText();
-        dropdownPanel.SetActive(false);
+        if (dropdownPanel != null) dropdownPanel.SetActive(false);
 
         if (chartController != null)
         {
@@ -253,7 +298,7 @@ public class SearchableDropdown : MonoBehaviour, IPointerDownHandler, IPointerUp
 
         if (tradeController != null)
         {
-            tradeController.OnStockSelected(selectedCsv.name);
+            tradeController.OnStockSelected(cleanTicker);
         }
 
         if (newsManager == null)

@@ -1,7 +1,7 @@
 {
   "questions": [
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Pola candle mana yang menunjukkan harga akan terus melanjutkan arahnya (Continuous)?",
       "options": [
@@ -32,7 +32,7 @@
       "generalExplanation": "Three White Soldiers menampilkan tiga candle hijau berturut-turut dengan penutupan mendekati titik tertinggi, menandakan dorongan beli yang berlanjut."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Manakah indikasi harga tertinggi dalam periode waktu tertentu di sebuah candlestick?",
       "options": [
@@ -63,7 +63,7 @@
       "generalExplanation": "Satu candlestick merangkum empat komponen harga (OHLC): Open (buka), High (tertinggi), Low (terendah), dan Close (tutup)."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Dari semua bentuk di bawah ini, manakah yang menunjukkan pola Engulfing?",
       "options": [
@@ -94,7 +94,7 @@
       "generalExplanation": "Engulfing adalah pola pembalikan dua candle berlawanan warna di mana body candle kedua sepenuhnya menelan body candle pertama."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Jika harga open dan close dari sebuah saham berada pada angka yang sama, maka candle yang muncul akan berupa…",
       "options": [
@@ -120,7 +120,7 @@
       "generalExplanation": "Doji mencerminkan keseimbangan antara kekuatan beli dan jual karena harga pembukaan dan penutupan berada di level yang sama."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Seorang trader melihat sebuah pola yang terbentuk dari dua candlestick. Candle pertama menunjukkan candle berwarna hijau yang kuat dan candle kedua menunjukkan candle merah dengan harga open yang lebih tinggi dari high sebelumnya dan close yang lebih rendah dari low sebelumnya. Pola ini adalah pola…",
       "options": [
@@ -151,7 +151,7 @@
       "generalExplanation": "Dark Cloud Cover muncul di puncak tren naik dan menandakan tekanan jual mulai mengambil alih setelah candle hijau yang kuat."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Apa yang membedakan sebuah pola Hammer dengan pola Hanging Man?",
       "options": [
@@ -177,7 +177,7 @@
       "generalExplanation": "Hammer (di bawah downtrend) menandakan pembalikan naik, sedangkan Hanging Man (di puncak uptrend) memperingatkan potensi pembalikan turun."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Dari semua bentuk di bawah ini, manakah yang berupa pola Marubozu?",
       "options": [
@@ -208,7 +208,7 @@
       "generalExplanation": "Marubozu (White maupun Black) menunjukkan dominasi penuh pembeli atau penjual karena hampir tidak ada shadow di atas maupun bawah."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Jika sebuah candle hijau memiliki shadow atas yang pendek atau tidak ada, hal ini berarti bahwa di periode tersebut harga berada pada posisi…",
       "options": [
@@ -239,7 +239,7 @@
       "generalExplanation": "Pada candle hijau (bullish), sisi atas body menunjukkan Close dan ujung garis atas menunjukkan High. Tanpa upper shadow berarti Close = High."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Sebuah pola yang menunjukkan vakum antara dua candle yang bersebelahan merupakan ciri khusus dari pola…",
       "options": [
@@ -270,7 +270,7 @@
       "generalExplanation": "Window terjadi ketika ada loncatan harga sehingga tidak ada transaksi di antara rentang candle sebelumnya dan candle berikutnya."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Pola Harami merupakan pola dengan susunan candle dengan bentuk…",
       "options": [
@@ -301,7 +301,7 @@
       "generalExplanation": "Kata 'Harami' berasal dari bahasa Jepang yang berarti 'hamil', menggambarkan candle besar pertama yang menaungi candle kecil kedua di dalamnya."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Dalam trading saham di Indonesia (BEI), satuan 1 lot berarti … lembar saham.",
       "options": [
@@ -332,7 +332,7 @@
       "generalExplanation": "Aturan perdagangan Bursa Efek Indonesia menetapkan bahwa 1 lot = 100 lembar saham."
     },
     {
-      "tier": 2,
+      "category": 2,
       "format": 1,
       "questionPrompt": "Jika sebuah perusahaan memiliki {0} juta lot saham dengan harga per saham senilai Rp{1}, berapakah Market Cap perusahaan tersebut? (Jawab dalam satuan Miliar Rupiah, angka saja)",
       "options": [],
@@ -346,7 +346,7 @@
       "generalExplanation": "Market Cap = (Jumlah Lot × 100 lembar) × Harga per Saham."
     },
     {
-      "tier": 2,
+      "category": 2,
       "format": 1,
       "questionPrompt": "Seorang investor membeli {0} lot saham di harga Rp{1}/saham. Dia kemudian membeli lagi {2} lot saham di harga Rp{3}/saham. Berapakah harga average saham investor tersebut tanpa memperhitungkan fee beli?",
       "options": [],
@@ -360,7 +360,7 @@
       "generalExplanation": "Harga Average = ((Lot 1 × Harga 1) + (Lot 2 × Harga 2)) ÷ Total Lot."
     },
     {
-      "tier": 2,
+      "category": 2,
       "format": 1,
       "questionPrompt": "Seorang investor membeli {0} lot saham di harga Rp{1} dengan fee pembelian sebesar 0,2% dan menjual seluruh saham tersebut di harga Rp{2} dengan fee penjualan sebesar 0,3%. Berapakah keuntungan bersih investor tersebut?",
       "options": [],
@@ -374,7 +374,7 @@
       "generalExplanation": "Keuntungan Bersih = Hasil Jual Bersih (setelah dikurangi fee jual 0,3%) - Total Modal Beli (termasuk fee beli 0,2%)."
     },
     {
-      "tier": 2,
+      "category": 2,
       "format": 1,
       "questionPrompt": "Seorang investor membeli {0} lot saham pada harga Rp{1} per lembar dengan fee pembelian statis sebesar 0,2%. Berapakah total biaya (termasuk fee) yang harus dibayar investor tersebut?",
       "options": [],
@@ -388,7 +388,7 @@
       "generalExplanation": "Total Biaya Beli = (Lot × 100 × Harga) + (0,2% × Nilai Pembelian)."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Istilah untuk sebuah tawaran pembelian / penjualan yang belum menemukan pasangannya adalah…",
       "options": [
@@ -419,7 +419,7 @@
       "generalExplanation": "Selama order beli (Bid) atau jual (Offer) belum bertemu harga yang cocok, statusnya tercatat sebagai Open Order."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Fee kecil pada proses pembelian dan penjualan di pasar saham biasanya dipatok untuk mencakup biaya…",
       "options": [
@@ -450,7 +450,7 @@
       "generalExplanation": "Fee jual lebih besar daripada fee beli karena transaksi penjualan saham dikenakan Pajak Penghasilan (PPh) final sebesar 0,1%."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Jika seorang investor memiliki 12 lot saham, berapa lembar saham yang dimiliki oleh investor tersebut?",
       "options": [
@@ -481,7 +481,7 @@
       "generalExplanation": "Jumlah Lembar Saham = Jumlah Lot × 100. Jadi 12 × 100 = 1.200 lembar."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Apa perbedaan saham scrip dan scripless di pasar saham?",
       "options": [
@@ -512,7 +512,7 @@
       "generalExplanation": "Perdagangan bursa modern menggunakan sistem scripless (tanpa warkat/digital) agar penyelesaian transaksi berlangsung cepat dan aman."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Jika sebuah saham perusahaan memiliki market cap sebesar 2 triliun dan jumlah saham yang beredar sebesar 400 juta lot, berapakah harga saham dari perusahaan tersebut?",
       "options": [
@@ -543,7 +543,7 @@
       "generalExplanation": "Konversikan lot ke lembar terlebih dahulu: 400 juta lot × 100 = 40 miliar lembar. Lalu bagi Market Cap (2.000 miliar) dengan 40 miliar = Rp50."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Istilah untuk kerugian yang dialami saat melakukan penjualan saham adalah…",
       "options": [
@@ -574,7 +574,7 @@
       "generalExplanation": "Kebalikan dari Capital Gain (untung saat jual lebih tinggi dari harga beli) adalah Capital Loss (rugi saat jual lebih rendah dari harga beli)."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Fungsi utama indeks saham adalah…",
       "options": [
@@ -600,7 +600,7 @@
       "generalExplanation": "Indeks membantu investor menilai apakah kondisi pasar atau sektor tertentu sedang menguat (bullish) atau melemah (bearish) secara keseluruhan."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Sebuah Ticker (kode saham) untuk sebuah perusahaan di bursa biasanya terdiri dari ___ huruf.",
       "options": [
@@ -631,7 +631,7 @@
       "generalExplanation": "Setiap emiten yang melantai di BEI diberikan kode ticker 4 huruf kapital sebagai identitas unik saat transaksi."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Dari pilihan ini, manakah yang bukan merupakan cara pembobotan nilai indeks di pasar saham?",
       "options": [
@@ -662,7 +662,7 @@
       "generalExplanation": "Indeks saham umumnya dibobotkan berdasarkan kapitalisasi pasar (market cap), free-float, likuiditas, atau bobot rata (equal weight)."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Apa fungsi utama dilaksanakannya sebuah RUPS?",
       "options": [
@@ -688,7 +688,7 @@
       "generalExplanation": "RUPS adalah forum tertinggi pemegang saham untuk mengevaluasi kinerja manajemen dan menetapkan keputusan strategis perusahaan."
     },
     {
-      "tier": 0,
+      "category": 0,
       "format": 0,
       "questionPrompt": "Berikut merupakan contoh jenis berita di pasar saham, kecuali…",
       "options": [
@@ -719,7 +719,7 @@
       "generalExplanation": "Rumor, Corporate Action, dan keterbukaan informasi internal memengaruhi sentimen investor, sedangkan Phishing adalah kejahatan keamanan siber."
     },
     {
-      "tier": 1,
+      "category": 1,
       "format": 0,
       "questionPrompt": "Jika sebuah indeks dengan pembobotan rata tidak menunjukkan penurunan, namun sebagian saham indeks tersebut bergerak turun, apa yang bisa mengakibatkan hal ini?",
       "options": [

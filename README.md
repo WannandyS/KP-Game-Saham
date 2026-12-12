@@ -25,7 +25,6 @@ Aplikasi simulasi pasar modal interaktif berbasis Unity untuk melatih analisis p
 4. **Jalankan Game:**
    - Buka folder hasil ekstrak **`TradingPoint`**.
    - Klik dua kali (*double-click*) file **`TradingPoint.exe`**.
-   - *(Jika muncul peringatan **Windows Defender SmartScreen**, klik **More info** $\rightarrow$ lalu klik **Run anyway**).*
 
 ---
 

@@ -11,7 +11,7 @@ public class DaySimulationManager : MonoBehaviour
     public int currentDay = 1;
 
     [Tooltip("Maximum trading days allowed per run before final result.")]
-    public int maxTradingDays = 50;
+    public int maxTradingDays = 30;
 
     [Tooltip("Actual starting day/row in the CSV dataset (spoofed as Day 1).")]
     public int startDatasetDay = 1;

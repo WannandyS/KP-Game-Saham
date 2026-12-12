@@ -959,7 +959,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 380.89493}
+  m_AnchoredPosition: {x: 0, y: 380.89496}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &729254914
@@ -1262,7 +1262,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DaySimulationManager
   currentDay: 1
-  maxTradingDays: 50
+  maxTradingDays: 30
   startDatasetDay: 1
   totalDatasetDays: 236
   randomizeStartDayOnNewRun: 1

@@ -10,16 +10,17 @@ public class DayIndicator : MonoBehaviour
         dayText = GetComponent<TextMeshProUGUI>();
     }
 
-    private void Start()
+    private void OnEnable()
     {
-        if (DaySimulationManager.Instance != null)
-        {
-            DaySimulationManager.Instance.OnDayChanged += HandleDayChanged;
-            HandleDayChanged(DaySimulationManager.Instance.currentDay);
-        }
+        SubscribeAndRefresh();
     }
 
-    private void OnDestroy()
+    private void Start()
+    {
+        SubscribeAndRefresh();
+    }
+
+    private void OnDisable()
     {
         if (DaySimulationManager.Instance != null)
         {
@@ -27,11 +28,21 @@ public class DayIndicator : MonoBehaviour
         }
     }
 
+    private void SubscribeAndRefresh()
+    {
+        if (DaySimulationManager.Instance != null)
+        {
+            DaySimulationManager.Instance.OnDayChanged -= HandleDayChanged;
+            DaySimulationManager.Instance.OnDayChanged += HandleDayChanged;
+            HandleDayChanged(DaySimulationManager.Instance.currentDay);
+        }
+    }
+
     private void HandleDayChanged(int spoofedDay)
     {
         if (dayText != null)
         {
-            int cap = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.maxTradingDays : 50;
+            int cap = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.maxTradingDays : 30;
             dayText.text = $"Day {spoofedDay} / {cap}";
         }
     }

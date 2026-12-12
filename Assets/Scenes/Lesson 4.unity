@@ -1695,7 +1695,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DaySimulationManager
   currentDay: 1
-  maxTradingDays: 50
+  maxTradingDays: 30
   startDatasetDay: 1
   totalDatasetDays: 236
   randomizeStartDayOnNewRun: 1

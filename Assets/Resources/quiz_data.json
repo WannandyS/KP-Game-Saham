@@ -241,12 +241,12 @@
     {
       "category": 1,
       "format": 0,
-      "questionPrompt": "Sebuah pola yang menunjukkan vakum antara dua candle yang bersebelahan merupakan ciri khusus dari pola…",
+      "questionPrompt": "Sebuah pola yang menunjukkan gap antara dua candle yang bersebelahan merupakan ciri khusus dari pola…",
       "options": [
         {
           "optionText": "Window",
           "isCorrect": true,
-          "optionExplanation": "Benar! Pola Window (sering juga disebut Gap) adalah ruang kosong/vakum antara harga High dan Low dua candle yang berurutan."
+          "optionExplanation": "Benar! Pola Window (sering juga disebut Gap) adalah ruang kosong/gap antara harga High dan Low dua candle yang berurutan."
         },
         {
           "optionText": "Belt Hold Line",
@@ -268,37 +268,6 @@
       "staticCorrectAnswer": 0,
       "answerTolerance": 0.5,
       "generalExplanation": "Window terjadi ketika ada loncatan harga sehingga tidak ada transaksi di antara rentang candle sebelumnya dan candle berikutnya."
-    },
-    {
-      "category": 1,
-      "format": 0,
-      "questionPrompt": "Pola Harami merupakan pola dengan susunan candle dengan bentuk…",
-      "options": [
-        {
-          "optionText": "Candle pendek / doji yang diikuti candle panjang",
-          "isCorrect": false,
-          "optionExplanation": "Salah. Urutannya terbalik; susunan candle kecil diikuti candle besar yang menelannya adalah pola Engulfing."
-        },
-        {
-          "optionText": "Candle panjang yang diikuti candle pendek / doji",
-          "isCorrect": true,
-          "optionExplanation": "Benar! Harami terdiri dari satu candle berbadan panjang di awal yang diikuti candle berbadan pendek atau Doji di dalam rentang badan candle pertama."
-        },
-        {
-          "optionText": "Candle pendek yang diikuti dengan doji",
-          "isCorrect": false,
-          "optionExplanation": "Salah. Candle pertama pada pola Harami harus berbadan panjang (mother candle), bukan pendek."
-        },
-        {
-          "optionText": "Candle doji yang diikuti candle pendek",
-          "isCorrect": false,
-          "optionExplanation": "Salah. Doji berada di posisi kedua (di dalam badan candle pertama yang panjang), bukan di posisi pertama."
-        }
-      ],
-      "formula": 0,
-      "staticCorrectAnswer": 0,
-      "answerTolerance": 0.5,
-      "generalExplanation": "Kata 'Harami' berasal dari bahasa Jepang yang berarti 'hamil', menggambarkan candle besar pertama yang menaungi candle kecil kedua di dalamnya."
     },
     {
       "category": 0,

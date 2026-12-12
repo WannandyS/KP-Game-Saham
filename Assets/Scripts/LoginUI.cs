@@ -30,6 +30,13 @@ public class LoginSceneUI : MonoBehaviour
     [Tooltip("Centang jika ingin langsung pindah ke Main Menu setelah klik Buat Save Baru. Hapus centang jika ingin baris save barunya muncul dulu di daftar sebelum ditekan Load.")]
     public bool loadSceneImmediatelyOnNewSave = true;
 
+    private int GetActiveMaxTradingDays()
+    {
+        return DaySimulationManager.Instance != null
+            ? DaySimulationManager.Instance.maxTradingDays
+            : 30;
+    }
+
     private void Start()
     {
         if (loginButton != null)
@@ -211,10 +218,15 @@ public class LoginSceneUI : MonoBehaviour
             Destroy(child.gameObject);
         }
 
+        int activeMaxDays = GetActiveMaxTradingDays();
         List<SaveSystemManager.PlayerSaveGameData> saves = SaveSystemManager.Instance.GetCurrentUserSaves();
 
         foreach (var save in saves)
         {
+            // Migrasi otomatis save lama (50 hari) ke batas hari aktif (30 hari)
+            save.maxTradingDays = activeMaxDays;
+            int clampedDay = Mathf.Clamp(save.spoofedDay, 1, activeMaxDays);
+
             GameObject row = Instantiate(saveSlotRowPrefab, saveSlotsContainer);
             row.SetActive(true);
 
@@ -232,12 +244,12 @@ public class LoginSceneUI : MonoBehaviour
             if (columnTexts.Count >= 3)
             {
                 columnTexts[0].text = save.saveName;
-                columnTexts[1].text = $"Day {save.spoofedDay}/{save.maxTradingDays}";
+                columnTexts[1].text = $"Day {clampedDay}/{activeMaxDays}";
                 columnTexts[2].text = $"Rp {save.currentCash:N0}";
             }
             else if (columnTexts.Count > 0)
             {
-                columnTexts[0].text = $"{save.saveName} — Day {save.spoofedDay}/{save.maxTradingDays} | Cash: {save.currentCash:N0}";
+                columnTexts[0].text = $"{save.saveName} — Day {clampedDay}/{activeMaxDays} | Cash: {save.currentCash:N0}";
             }
 
             if (loadBtn != null)
@@ -248,6 +260,13 @@ public class LoginSceneUI : MonoBehaviour
                 {
                     if (SaveSystemManager.Instance.LoadGame(capturedSaveId))
                     {
+                        if (DaySimulationManager.Instance != null)
+                        {
+                            DaySimulationManager.Instance.maxTradingDays = activeMaxDays;
+                            DaySimulationManager.Instance.currentDay = Mathf.Clamp(DaySimulationManager.Instance.currentDay, 1, activeMaxDays);
+                            DaySimulationManager.Instance.RefreshCurrentDay();
+                        }
+                        SaveSystemManager.Instance.SaveActiveGame();
                         LoadTradingScene();
                     }
                 });

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -7,7 +8,7 @@ using TMPro;
 public class EduDay : MonoBehaviour
 {
     [Header("Day Display (Optional)")]
-    [Tooltip("Shows the synced spoofed day, e.g., 'Day 1 / 50'")]
+    [Tooltip("Shows the synced spoofed day, e.g., 'Day 1 / 30'")]
     public TMP_Text spoofedDayText;
 
     [Tooltip("Optional debug label showing mapped dataset day, e.g., 'Dataset Day 103'")]
@@ -37,8 +38,7 @@ public class EduDay : MonoBehaviour
 
     public event Action<int, QuizDatabase.QuizCategory> OnFourDayCheckpointReached;
 
-    // Static so an unclicked notification persists if the player switches between gameplay scenes
-    private static int lastQuizTriggeredDay = -1;
+    private static readonly HashSet<int> completedQuizDays = new HashSet<int>();
     private static bool hasPendingQuiz = false;
     private static int pendingDay = 0;
     private static QuizDatabase.QuizCategory pendingTier = QuizDatabase.QuizCategory.tier0;
@@ -48,6 +48,37 @@ public class EduDay : MonoBehaviour
     private Button activeOpenButton;
     private Button activeCloseButton;
 
+    public static bool IsScheduledQuizDay(int spoofedDay, int intervalDays)
+    {
+        return intervalDays > 0 && spoofedDay > 1 && spoofedDay % intervalDays == 0;
+    }
+
+    public static bool IsQuizAvailableForDay(int spoofedDay, int intervalDays)
+    {
+        return IsScheduledQuizDay(spoofedDay, intervalDays) && !completedQuizDays.Contains(spoofedDay);
+    }
+
+    public static bool HasCompletedQuizOnDay(int spoofedDay)
+    {
+        return completedQuizDays.Contains(spoofedDay);
+    }
+
+    public static void MarkQuizCompleted(int spoofedDay)
+    {
+        if (spoofedDay > 0)
+        {
+            completedQuizDays.Add(spoofedDay);
+        }
+
+        if (pendingDay == spoofedDay)
+        {
+            hasPendingQuiz = false;
+            pendingDay = 0;
+        }
+
+        QuizSessionRequest.Clear();
+    }
+
     private void OnEnable()
     {
         if (nextDayButton != null)
@@ -56,6 +87,7 @@ public class EduDay : MonoBehaviour
             nextDayButton.onClick.AddListener(AdvanceSimulationDay);
         }
 
+        SceneManager.sceneLoaded += HandleSceneLoaded;
         Subscribe();
         SyncNow();
     }
@@ -83,7 +115,13 @@ public class EduDay : MonoBehaviour
             activeCloseButton.onClick.RemoveListener(DismissNotification);
         }
 
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
         Unsubscribe();
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        RefreshNotificationForCurrentDay();
     }
 
     private void Subscribe()
@@ -106,12 +144,7 @@ public class EduDay : MonoBehaviour
     public void SyncNow()
     {
         int spoofedDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : 1;
-        HandleDayChanged(spoofedDay);
-
-        if (hasPendingQuiz)
-        {
-            ShowQuizNotification(pendingDay, pendingTier);
-        }
+        HandleDayChanged(spoofedDay, isInitialSync: true);
     }
 
     public void AdvanceSimulationDay()
@@ -128,7 +161,12 @@ public class EduDay : MonoBehaviour
 
     private void HandleDayChanged(int spoofedDay)
     {
-        int maxDays = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.maxTradingDays : 50;
+        HandleDayChanged(spoofedDay, isInitialSync: false);
+    }
+
+    private void HandleDayChanged(int spoofedDay, bool isInitialSync)
+    {
+        int maxDays = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.maxTradingDays : 30;
         int datasetDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.CurrentDatasetDay : spoofedDay;
 
         if (spoofedDayText != null)
@@ -141,18 +179,42 @@ public class EduDay : MonoBehaviour
             datasetDayText.text = $"Dataset Day {datasetDay}";
         }
 
-        if (quizIntervalDays > 0 &&
-            spoofedDay > 1 &&
-            spoofedDay % quizIntervalDays == 0 &&
-            spoofedDay != lastQuizTriggeredDay)
+        if (IsQuizAvailableForDay(spoofedDay, quizIntervalDays))
         {
-            lastQuizTriggeredDay = spoofedDay;
+            bool isNewCheckpoint = (pendingDay != spoofedDay || !hasPendingQuiz);
             pendingDay = spoofedDay;
             pendingTier = GetTierForDay(spoofedDay);
             hasPendingQuiz = true;
 
+            if (isNewCheckpoint && !isInitialSync)
+            {
+                OnFourDayCheckpointReached?.Invoke(pendingDay, pendingTier);
+            }
+        }
+        else
+        {
+            // Expire any previous unplayed quiz when advancing to a non-quiz day or already-completed day
+            hasPendingQuiz = false;
+            pendingDay = 0;
+            QuizSessionRequest.Clear();
+        }
+
+        RefreshNotificationForCurrentDay();
+    }
+
+    private void RefreshNotificationForCurrentDay()
+    {
+        int currentDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : 1;
+        bool inQuizScene = !string.IsNullOrEmpty(quizSceneName) &&
+                           SceneManager.GetActiveScene().name.Equals(quizSceneName, StringComparison.OrdinalIgnoreCase);
+
+        if (!inQuizScene && hasPendingQuiz && pendingDay == currentDay && IsQuizAvailableForDay(currentDay, quizIntervalDays))
+        {
             ShowQuizNotification(pendingDay, pendingTier);
-            OnFourDayCheckpointReached?.Invoke(pendingDay, pendingTier);
+        }
+        else
+        {
+            HideNotification();
         }
     }
 
@@ -191,7 +253,6 @@ public class EduDay : MonoBehaviour
             }
             else
             {
-                // Fallback if QuizNotificationView wasn't attached to the prefab root
                 activeNotificationText = activeNotificationInstance.GetComponentInChildren<TMP_Text>(true);
                 Button[] buttons = activeNotificationInstance.GetComponentsInChildren<Button>(true);
                 if (buttons.Length > 0) activeOpenButton = buttons[0];
@@ -223,18 +284,24 @@ public class EduDay : MonoBehaviour
         }
     }
 
-    public void OpenAvailableQuiz()
+    private void HideNotification()
     {
-        if (!hasPendingQuiz) return;
-
-        hasPendingQuiz = false;
         if (activeNotificationInstance != null)
         {
             activeNotificationInstance.SetActive(false);
         }
+    }
+
+    public void OpenAvailableQuiz()
+    {
+        int currentDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : 1;
+        if (!hasPendingQuiz || pendingDay != currentDay || !IsQuizAvailableForDay(currentDay, quizIntervalDays))
+            return;
+
+        HideNotification();
 
         string currentSceneName = SceneManager.GetActiveScene().name;
-        QuizSessionRequest.SetRequest(pendingTier, loadQuizSceneAdditively, currentSceneName);
+        QuizSessionRequest.SetRequest(pendingDay, pendingTier, loadQuizSceneAdditively, currentSceneName);
 
         if (loadQuizSceneAdditively)
         {
@@ -248,18 +315,16 @@ public class EduDay : MonoBehaviour
 
     public void DismissNotification()
     {
-        hasPendingQuiz = false;
-        if (activeNotificationInstance != null)
-        {
-            activeNotificationInstance.SetActive(false);
-        }
+        // Hides the banner on screen while keeping the quiz available until the day advances
+        HideNotification();
     }
 
     public static void ResetCheckpointHistory()
     {
-        lastQuizTriggeredDay = -1;
+        completedQuizDays.Clear();
         hasPendingQuiz = false;
         pendingDay = 0;
         pendingTier = QuizDatabase.QuizCategory.tier0;
+        QuizSessionRequest.Clear();
     }
 }

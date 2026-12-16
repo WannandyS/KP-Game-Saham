@@ -15,7 +15,7 @@ public class QuizController : MonoBehaviour
     {
         SingleCategory,
         MixedAll,
-        SequentialProgression // tier0 -> tier1 -> tier2 -> Mixed
+        SequentialProgression
     }
 
     [Serializable]
@@ -29,6 +29,14 @@ public class QuizController : MonoBehaviour
         [HideInInspector] public ColorBlock originalColorBlock;
         [HideInInspector] public bool hasCachedDefaults;
     }
+
+    [Header("Schedule & Single-Event Rules")]
+    [Tooltip("Must match EduDay's quizIntervalDays (e.g., 4)")]
+    public int quizIntervalDays = 4;
+    [Tooltip("Shown when the Quiz scene is opened on a non-quiz day or an already-completed quiz day (leaves quiz UI empty)")]
+    public GameObject emptySceneRoot;
+    [Tooltip("Container holding active quiz UI elements (hidden when no quiz is active)")]
+    public GameObject activeQuizContainer;
 
     [Header("Database & Mode")]
     public QuizDatabase database;
@@ -55,7 +63,7 @@ public class QuizController : MonoBehaviour
 
     [Header("Question UI")]
     public TMP_Text categoryHeaderText;
-    public TMP_Text questionPromptText; // Attach GlossaryDiscoverableText here to auto-link terms
+    public TMP_Text questionPromptText;
     public Image questionPromptImage;
 
     [Header("Answering Method Parents")]
@@ -71,30 +79,25 @@ public class QuizController : MonoBehaviour
 
     [Header("Feedback & Navigation")]
     public GameObject feedbackPanel;
-    [Tooltip("Assign the feedback background, banner, or status icon Image to tint green (#1FBA77) or red (#E63946)")]
     public Image feedbackStatusImage;
     public TMP_Text feedbackResultText;
     public TMP_Text explanationText;
     public Button nextQuestionButton;
-    public TMP_Text nextQuestionButtonText; // Optional: changes to "Selesai" on the final question
+    public TMP_Text nextQuestionButtonText;
     public TMP_Text scoreText;
 
     public event Action<int, int> OnQuizSessionFinished;
 
-    // Feedback colors
-    private static readonly Color32 CORRECT_GREEN = new Color32(0x1F, 0xBA, 0x77, 0xFF); // #1FBA77
-    private static readonly Color32 WRONG_RED = new Color32(0xE6, 0x39, 0x46, 0xFF);     // #E63946
+    private static readonly Color32 CORRECT_GREEN = new Color32(0x1F, 0xBA, 0x77, 0xFF);
+    private static readonly Color32 WRONG_RED = new Color32(0xE6, 0x39, 0x46, 0xFF);
     private static readonly CultureInfo ID_CULTURE = new CultureInfo("id-ID");
 
-    // Static fee constants (0.2% buy, 0.3% sell)
     private const float BUY_FEE_RATE = 0.002f;
     private const float SELL_FEE_RATE = 0.003f;
     private const int SHARES_PER_LOT = 100;
 
-    // Persists across scene unloads so questions don't repeat during a simulation run
     private static readonly HashSet<string> usedQuestionPromptsInRun = new HashSet<string>();
 
-    // Internal state
     private QuizMode activeMode;
     private QuizDatabase.QuizCategory activeCategory;
     private bool inMixedPhase;
@@ -103,6 +106,8 @@ public class QuizController : MonoBehaviour
     private int totalScore;
     private int totalAnswered;
 
+    private bool sessionAuthorized = false;
+    private int activeQuizSpoofedDay = -1;
     private bool returnToSceneOnFinish;
     private bool wasLoadedAdditively;
     private string returnSceneName;
@@ -147,24 +152,53 @@ public class QuizController : MonoBehaviour
             nextQuestionButton.onClick.AddListener(OnNextButtonClicked);
         }
 
-        // Check if this scene was launched from EduDay's 4-day notification
-        if (QuizSessionRequest.Consume(out var requestedTier, out bool loadedAdditively, out string originScene))
+        int currentDay = DaySimulationManager.Instance != null ? DaySimulationManager.Instance.currentDay : 1;
+
+        if (QuizSessionRequest.TryConsumeValid(currentDay, out int reqDay, out var requestedTier, out bool loadedAdditively, out string originScene))
         {
-            returnToSceneOnFinish = true;
-            wasLoadedAdditively = loadedAdditively;
-            returnSceneName = originScene;
-            StartCategoryQuiz(requestedTier);
+            if (EduDay.IsQuizAvailableForDay(reqDay, quizIntervalDays))
+            {
+                sessionAuthorized = true;
+                activeQuizSpoofedDay = reqDay;
+                returnToSceneOnFinish = true;
+                wasLoadedAdditively = loadedAdditively;
+                returnSceneName = originScene;
+                SetEmptySceneState(false);
+                StartCategoryQuiz(requestedTier);
+                return;
+            }
+        }
+
+        if (EduDay.IsQuizAvailableForDay(currentDay, quizIntervalDays))
+        {
+            EduDay eduDay = FindFirstObjectByType<EduDay>();
+            QuizDatabase.QuizCategory tier = eduDay != null
+                ? eduDay.GetTierForDay(currentDay)
+                : startingCategory;
+
+            sessionAuthorized = true;
+            activeQuizSpoofedDay = currentDay;
+            returnToSceneOnFinish = false;
+            SetEmptySceneState(false);
+            StartCategoryQuiz(tier);
             return;
         }
 
-        // Fallback if testing the Quiz scene directly in Play mode
-        returnToSceneOnFinish = false;
-        if (defaultMode == QuizMode.MixedAll)
-            StartMixedQuiz();
-        else if (defaultMode == QuizMode.SequentialProgression)
-            StartSequentialProgression();
-        else
-            StartCategoryQuiz(startingCategory);
+        // Not a scheduled quiz day or already completed: show empty scene state
+        sessionAuthorized = false;
+        SetEmptySceneState(true);
+    }
+
+    private void SetEmptySceneState(bool showEmpty)
+    {
+        if (emptySceneRoot != null)
+            emptySceneRoot.SetActive(showEmpty);
+
+        if (activeQuizContainer != null)
+            activeQuizContainer.SetActive(!showEmpty);
+
+        if (showEmpty && feedbackPanel != null)
+            feedbackPanel.SetActive(false);
     }
 
     private void EnsureDatabaseLoaded()
@@ -189,40 +223,15 @@ public class QuizController : MonoBehaviour
         }
     }
 
-    // --- PUBLIC ENTRY POINTS ---
-
-    public void StartTier0Quiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.tier0);
-    public void StartTier1Quiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.tier1);
-    public void StartTier2Quiz() => StartCategoryQuiz(QuizDatabase.QuizCategory.tier2);
-
     public void StartCategoryQuiz(QuizDatabase.QuizCategory category)
     {
+        if (!sessionAuthorized) return;
+
         EnsureDatabaseLoaded();
         activeMode = QuizMode.SingleCategory;
         activeCategory = category;
         inMixedPhase = false;
         currentSessionLimit = GetQuestionLimitForCategory(category);
-        ResetStatsAndRefillQueue();
-        LoadNextQuestion();
-    }
-
-    public void StartMixedQuiz()
-    {
-        EnsureDatabaseLoaded();
-        activeMode = QuizMode.MixedAll;
-        inMixedPhase = true;
-        currentSessionLimit = 0;
-        ResetStatsAndRefillQueue();
-        LoadNextQuestion();
-    }
-
-    public void StartSequentialProgression()
-    {
-        EnsureDatabaseLoaded();
-        activeMode = QuizMode.SequentialProgression;
-        activeCategory = QuizDatabase.QuizCategory.tier0;
-        inMixedPhase = false;
-        currentSessionLimit = 0;
         ResetStatsAndRefillQueue();
         LoadNextQuestion();
     }
@@ -238,7 +247,7 @@ public class QuizController : MonoBehaviour
         {
             case QuizDatabase.QuizCategory.tier0: return Mathf.Max(0, tier0QuestionsPerQuiz);
             case QuizDatabase.QuizCategory.tier1: return Mathf.Max(0, tier1QuestionsPerQuiz);
-            case QuizDatabase.QuizCategory.tier2: return 1; // Always 1 question for Hard difficulty
+            case QuizDatabase.QuizCategory.tier2: return 1;
             default: return 0;
         }
     }
@@ -257,9 +266,9 @@ public class QuizController : MonoBehaviour
         questionQueue.Clear();
         if (database == null || database.questions == null) return;
 
-        List<QuizDatabase.QuizQuestion> fullPool = (inMixedPhase
-            ? database.questions
-            : database.questions.Where(q => q.category == activeCategory)).ToList();
+        List<QuizDatabase.QuizQuestion> fullPool = database.questions
+            .Where(q => q.category == activeCategory)
+            .ToList();
 
         if (fullPool.Count == 0) return;
 
@@ -273,7 +282,6 @@ public class QuizController : MonoBehaviour
             unusedPool = new List<QuizDatabase.QuizQuestion>(fullPool);
         }
 
-        // Fisher-Yates shuffle
         for (int i = unusedPool.Count - 1; i > 0; i--)
         {
             int swapIndex = UnityEngine.Random.Range(0, i + 1);
@@ -290,30 +298,43 @@ public class QuizController : MonoBehaviour
         }
     }
 
-    // --- QUESTION FLOW ---
+    private void CompleteSingleEventSession()
+    {
+        sessionAuthorized = false;
+        EduDay.MarkQuizCompleted(activeQuizSpoofedDay);
+
+        if (feedbackPanel != null) feedbackPanel.SetActive(false);
+        OnQuizSessionFinished?.Invoke(totalScore, totalAnswered);
+
+        if (returnToSceneOnFinish)
+        {
+            if (wasLoadedAdditively)
+            {
+                SceneManager.UnloadSceneAsync(gameObject.scene);
+            }
+            else if (!string.IsNullOrEmpty(returnSceneName))
+            {
+                SceneManager.LoadScene(returnSceneName, LoadSceneMode.Single);
+            }
+        }
+        else
+        {
+            SetEmptySceneState(true);
+            if (quizPanelRoot != null) quizPanelRoot.SetActive(false);
+        }
+    }
 
     private void OnNextButtonClicked()
     {
+        if (!sessionAuthorized)
+        {
+            SetEmptySceneState(true);
+            return;
+        }
+
         if (currentSessionLimit > 0 && totalAnswered >= currentSessionLimit)
         {
-            if (feedbackPanel != null) feedbackPanel.SetActive(false);
-            OnQuizSessionFinished?.Invoke(totalScore, totalAnswered);
-
-            if (returnToSceneOnFinish)
-            {
-                if (wasLoadedAdditively)
-                {
-                    SceneManager.UnloadSceneAsync(gameObject.scene);
-                }
-                else if (!string.IsNullOrEmpty(returnSceneName))
-                {
-                    SceneManager.LoadScene(returnSceneName, LoadSceneMode.Single);
-                }
-            }
-            else if (quizPanelRoot != null)
-            {
-                quizPanelRoot.SetActive(false);
-            }
+            CompleteSingleEventSession();
             return;
         }
 
@@ -322,14 +343,11 @@ public class QuizController : MonoBehaviour
 
     public void LoadNextQuestion()
     {
+        if (!sessionAuthorized) return;
+
         questionAnswered = false;
         if (feedbackPanel != null) feedbackPanel.SetActive(false);
         if (feedbackStatusImage != null) feedbackStatusImage.color = originalFeedbackColor;
-
-        if (activeMode == QuizMode.SequentialProgression && !inMixedPhase && answeredInCurrentStage >= questionsPerStage)
-        {
-            AdvanceSequentialCategory();
-        }
 
         if (questionQueue.Count == 0)
         {
@@ -338,7 +356,7 @@ public class QuizController : MonoBehaviour
 
         if (questionQueue.Count == 0)
         {
-            Debug.LogWarning("[QuizController] No questions found for the active category!");
+            CompleteSingleEventSession();
             return;
         }
 
@@ -349,18 +367,9 @@ public class QuizController : MonoBehaviour
 
         if (categoryHeaderText != null)
         {
-            if (inMixedPhase)
-            {
-                categoryHeaderText.text = $"Mixed ({GetCategoryDisplayName(activeQuestion.category)}) • Soal #{totalAnswered + 1}";
-            }
-            else if (currentSessionLimit > 0)
-            {
-                categoryHeaderText.text = $"{GetCategoryDisplayName(activeCategory)} • Soal {totalAnswered + 1}/{currentSessionLimit}";
-            }
-            else
-            {
-                categoryHeaderText.text = $"{GetCategoryDisplayName(activeCategory)} • Soal #{answeredInCurrentStage + 1}";
-            }
+            categoryHeaderText.text = currentSessionLimit > 0
+                ? $"{GetCategoryDisplayName(activeCategory)} • Soal {totalAnswered + 1}/{currentSessionLimit}"
+                : $"{GetCategoryDisplayName(activeCategory)} • Soal #{totalAnswered + 1}";
         }
 
         if (questionPromptText != null)
@@ -385,24 +394,6 @@ public class QuizController : MonoBehaviour
             SetupFillInUI();
     }
 
-    private void AdvanceSequentialCategory()
-    {
-        answeredInCurrentStage = 0;
-        switch (activeCategory)
-        {
-            case QuizDatabase.QuizCategory.tier0:
-                activeCategory = QuizDatabase.QuizCategory.tier1;
-                break;
-            case QuizDatabase.QuizCategory.tier1:
-                activeCategory = QuizDatabase.QuizCategory.tier2;
-                break;
-            case QuizDatabase.QuizCategory.tier2:
-                inMixedPhase = true;
-                break;
-        }
-        RefillQueueForCurrentState();
-    }
-
     private string GetCategoryDisplayName(QuizDatabase.QuizCategory cat)
     {
         switch (cat)
@@ -413,8 +404,6 @@ public class QuizController : MonoBehaviour
             default: return cat.ToString();
         }
     }
-
-    // --- DYNAMIC FLAT-NUMBER MATH GENERATOR ---
 
     private int GetRandomFlatPrice(int minPrice, int maxPrice)
     {
@@ -464,13 +453,8 @@ public class QuizController : MonoBehaviour
             {
                 int[][] cleanLotPairs = new int[][]
                 {
-                    new[] { 1, 1 },
-                    new[] { 3, 1 },
-                    new[] { 3, 2 },
-                    new[] { 4, 1 },
-                    new[] { 6, 4 },
-                    new[] { 7, 3 },
-                    new[] { 8, 2 }
+                    new[] { 1, 1 }, new[] { 3, 1 }, new[] { 3, 2 },
+                    new[] { 4, 1 }, new[] { 6, 4 }, new[] { 7, 3 }, new[] { 8, 2 }
                 };
 
                 int[] pair = cleanLotPairs[UnityEngine.Random.Range(0, cleanLotPairs.Length)];
@@ -542,8 +526,6 @@ public class QuizController : MonoBehaviour
 
         return q.questionPrompt;
     }
-
-    // --- MULTIPLE CHOICE SHUFFLING, COLOR FEEDBACK & EXPLANATIONS ---
 
     private void CacheButtonDefaults(MultipleChoiceSlot slot)
     {
@@ -654,7 +636,7 @@ public class QuizController : MonoBehaviour
 
     private void OnChoiceSelected(int slotIndex)
     {
-        if (questionAnswered || slotIndex < 0 || slotIndex >= activeShuffledOptions.Count) return;
+        if (!sessionAuthorized || questionAnswered || slotIndex < 0 || slotIndex >= activeShuffledOptions.Count) return;
 
         QuizDatabase.QuizOption chosen = activeShuffledOptions[slotIndex];
         QuizDatabase.QuizOption correctOpt = activeShuffledOptions.FirstOrDefault(o => o.isCorrect);
@@ -689,8 +671,6 @@ public class QuizController : MonoBehaviour
         FinalizeAnswer(chosen.isCorrect, detailedFeedback, correctOpt != null ? correctOpt.optionText : "");
     }
 
-    // --- FILL-IN CALCULATION VALIDATION ---
-
     private void SetupFillInUI()
     {
         if (fillInInputField != null)
@@ -708,7 +688,7 @@ public class QuizController : MonoBehaviour
 
     public void OnSubmitFillIn()
     {
-        if (questionAnswered || fillInInputField == null) return;
+        if (!sessionAuthorized || questionAnswered || fillInInputField == null) return;
 
         if (!TryParseNumericInput(fillInInputField.text, out float playerValue))
         {
@@ -736,13 +716,10 @@ public class QuizController : MonoBehaviour
         return float.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out result);
     }
 
-    // --- CASH REWARD CALCULATION & PAYOUT ---
-
     private float AwardQuizReward(QuizDatabase.QuizCategory tier)
     {
-        if (PortfolioManager.Instance == null)
+        if (!sessionAuthorized || PortfolioManager.Instance == null)
         {
-            Debug.LogWarning("[QuizController] PortfolioManager.Instance not found; cash reward skipped.");
             return 0f;
         }
 
@@ -751,18 +728,15 @@ public class QuizController : MonoBehaviour
         {
             case QuizDatabase.QuizCategory.tier0:
                 rewardAmount = tier0CashReward;
-                Debug.Log("Gained 5M");
                 break;
 
             case QuizDatabase.QuizCategory.tier1:
                 rewardAmount = tier1CashReward;
-                Debug.Log("Gained 10M");
                 break;
 
             case QuizDatabase.QuizCategory.tier2:
                 float currentNetWorth = PortfolioManager.Instance.GetTotalNetWorth();
                 rewardAmount = Mathf.Round(currentNetWorth * tier2NetWorthRewardPercent);
-                Debug.Log("Gained " + rewardAmount);
                 break;
         }
 
@@ -773,8 +747,6 @@ public class QuizController : MonoBehaviour
 
         return rewardAmount;
     }
-
-    // --- SHARED COMPLETION & SCORING ---
 
     private void FinalizeAnswer(bool isCorrect, string detailedExplanation, string correctLabel)
     {

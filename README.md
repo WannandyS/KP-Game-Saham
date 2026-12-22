@@ -15,7 +15,7 @@ Aplikasi simulasi pasar modal interaktif berbasis Unity untuk melatih analisis p
 ## 📥 Cara Download & Instalasi (Windows)
 
 1. **Buka Halaman Rilis:**
-   - Klik tautan berikut untuk menuju halaman rilis resmi: **[Download TradingPoint (BetaTest v1.0)](https://github.com/WannandyS/KP-Game-Saham/releases/tag/BetaTest_v.1.0)**.
+   - Klik tautan berikut untuk menuju halaman rilis resmi: **[Download TradingPoint (BetaTest v1.0.1)](https://github.com/WannandyS/KP-Game-Saham/releases/tag/BetaTest_v.1.0.1)**.
 2. **Unduh File:**
    - Gulir ke bagian **Assets** di bagian bawah halaman rilis, lalu klik file **`TradingPoint.zip`** dan tunggu hingga proses unduhan selesai.
 3. **Ekstrak File ZIP (Wajib):**
